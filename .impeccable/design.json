@@ -1,0 +1,391 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T06:46:17+00:00",
+  "title": "Hanoryx Cloud",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0118 277.9)",
+          "oklch(26% 0.0118 277.9)",
+          "oklch(38% 0.0118 277.9)",
+          "oklch(49% 0.0118 277.9)",
+          "oklch(61% 0.0118 277.9)",
+          "oklch(72% 0.0118 277.9)",
+          "oklch(84% 0.0118 277.9)",
+          "oklch(95% 0.0118 277.9)"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft",
+        "tonalRamp": [
+          "oklch(15% 0.0177 268.2)",
+          "oklch(26% 0.0177 268.2)",
+          "oklch(38% 0.0177 268.2)",
+          "oklch(49% 0.0177 268.2)",
+          "oklch(61% 0.0177 268.2)",
+          "oklch(72% 0.0177 268.2)",
+          "oklch(84% 0.0177 268.2)",
+          "oklch(95% 0.0177 268.2)"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Dim",
+        "tonalRamp": [
+          "oklch(15% 0.0202 264.4)",
+          "oklch(26% 0.0202 264.4)",
+          "oklch(38% 0.0202 264.4)",
+          "oklch(49% 0.0202 264.4)",
+          "oklch(61% 0.0202 264.4)",
+          "oklch(72% 0.0202 264.4)",
+          "oklch(84% 0.0202 264.4)",
+          "oklch(95% 0.0202 264.4)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "tonalRamp": [
+          "oklch(15% 0.0071 268.5)",
+          "oklch(26% 0.0071 268.5)",
+          "oklch(38% 0.0071 268.5)",
+          "oklch(49% 0.0071 268.5)",
+          "oklch(61% 0.0071 268.5)",
+          "oklch(72% 0.0071 268.5)",
+          "oklch(84% 0.0071 268.5)",
+          "oklch(95% 0.0071 268.5)"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "tonalRamp": [
+          "oklch(15% 0.0029 264.5)",
+          "oklch(26% 0.0029 264.5)",
+          "oklch(38% 0.0029 264.5)",
+          "oklch(49% 0.0029 264.5)",
+          "oklch(61% 0.0029 264.5)",
+          "oklch(72% 0.0029 264.5)",
+          "oklch(84% 0.0029 264.5)",
+          "oklch(95% 0.0029 264.5)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent",
+        "tonalRamp": [
+          "oklch(15% 0.2107 26.9)",
+          "oklch(26% 0.2107 26.9)",
+          "oklch(38% 0.2107 26.9)",
+          "oklch(49% 0.2107 26.9)",
+          "oklch(61% 0.2107 26.9)",
+          "oklch(72% 0.2107 26.9)",
+          "oklch(84% 0.2107 26.9)",
+          "oklch(95% 0.2107 26.9)"
+        ]
+      },
+      "trace": {
+        "role": "primary",
+        "displayName": "Trace",
+        "tonalRamp": [
+          "oklch(15% 0.2207 24.9)",
+          "oklch(26% 0.2207 24.9)",
+          "oklch(38% 0.2207 24.9)",
+          "oklch(49% 0.2207 24.9)",
+          "oklch(61% 0.2207 24.9)",
+          "oklch(72% 0.2207 24.9)",
+          "oklch(84% 0.2207 24.9)",
+          "oklch(95% 0.2207 24.9)"
+        ]
+      },
+      "blush": {
+        "role": "primary",
+        "displayName": "Blush",
+        "tonalRamp": [
+          "oklch(15% 0.0197 9.8)",
+          "oklch(26% 0.0197 9.8)",
+          "oklch(38% 0.0197 9.8)",
+          "oklch(49% 0.0197 9.8)",
+          "oklch(61% 0.0197 9.8)",
+          "oklch(72% 0.0197 9.8)",
+          "oklch(84% 0.0197 9.8)",
+          "oklch(95% 0.0197 9.8)"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Green",
+        "tonalRamp": [
+          "oklch(15% 0.1158 159.8)",
+          "oklch(26% 0.1158 159.8)",
+          "oklch(38% 0.1158 159.8)",
+          "oklch(49% 0.1158 159.8)",
+          "oklch(61% 0.1158 159.8)",
+          "oklch(72% 0.1158 159.8)",
+          "oklch(84% 0.1158 159.8)",
+          "oklch(95% 0.1158 159.8)"
+        ]
+      },
+      "previous": {
+        "role": "neutral",
+        "displayName": "Previous",
+        "tonalRamp": [
+          "oklch(15% 0.0261 262.0)",
+          "oklch(26% 0.0261 262.0)",
+          "oklch(38% 0.0261 262.0)",
+          "oklch(49% 0.0261 262.0)",
+          "oklch(61% 0.0261 262.0)",
+          "oklch(72% 0.0261 262.0)",
+          "oklch(84% 0.0261 262.0)",
+          "oklch(95% 0.0261 262.0)"
+        ]
+      },
+      "current-nav": {
+        "role": "primary",
+        "displayName": "Current Nav",
+        "tonalRamp": [
+          "oklch(15% 0.2019 26.2)",
+          "oklch(26% 0.2019 26.2)",
+          "oklch(38% 0.2019 26.2)",
+          "oklch(49% 0.2019 26.2)",
+          "oklch(61% 0.2019 26.2)",
+          "oklch(72% 0.2019 26.2)",
+          "oklch(84% 0.2019 26.2)",
+          "oklch(95% 0.2019 26.2)"
+        ]
+      },
+      "current-fill": {
+        "role": "primary",
+        "displayName": "Current Fill",
+        "tonalRamp": [
+          "oklch(15% 0.0209 10.2)",
+          "oklch(26% 0.0209 10.2)",
+          "oklch(38% 0.0209 10.2)",
+          "oklch(49% 0.0209 10.2)",
+          "oklch(61% 0.0209 10.2)",
+          "oklch(72% 0.0209 10.2)",
+          "oklch(84% 0.0209 10.2)",
+          "oklch(95% 0.0209 10.2)"
+        ]
+      },
+      "danger": {
+        "role": "primary",
+        "displayName": "Danger",
+        "tonalRamp": [
+          "oklch(15% 0.1900 26.4)",
+          "oklch(26% 0.1900 26.4)",
+          "oklch(38% 0.1900 26.4)",
+          "oklch(49% 0.1900 26.4)",
+          "oklch(61% 0.1900 26.4)",
+          "oklch(72% 0.1900 26.4)",
+          "oklch(84% 0.1900 26.4)",
+          "oklch(95% 0.1900 26.4)"
+        ]
+      },
+      "count": {
+        "role": "neutral",
+        "displayName": "Count",
+        "tonalRamp": [
+          "oklch(15% 0.0227 272.9)",
+          "oklch(26% 0.0227 272.9)",
+          "oklch(38% 0.0227 272.9)",
+          "oklch(49% 0.0227 272.9)",
+          "oklch(61% 0.0227 272.9)",
+          "oklch(72% 0.0227 272.9)",
+          "oklch(84% 0.0227 272.9)",
+          "oklch(95% 0.0227 272.9)"
+        ]
+      },
+      "count-fill": {
+        "role": "neutral",
+        "displayName": "Count Fill",
+        "tonalRamp": [
+          "oklch(15% 0.0042 271.4)",
+          "oklch(26% 0.0042 271.4)",
+          "oklch(38% 0.0042 271.4)",
+          "oklch(49% 0.0042 271.4)",
+          "oklch(61% 0.0042 271.4)",
+          "oklch(72% 0.0042 271.4)",
+          "oklch(84% 0.0042 271.4)",
+          "oklch(95% 0.0042 271.4)"
+        ]
+      }
+    },
+    "shadows": [
+      {
+        "name": "button",
+        "value": "0 1px 2px #1017270a,inset 0 -1px 1px #10182804",
+        "purpose": "Outlined controls"
+      },
+      {
+        "name": "popup",
+        "value": "0 6px 30px #1018271c,0 0 0 1px #131d3014",
+        "purpose": "Floating menus"
+      },
+      {
+        "name": "dialog",
+        "value": "0 24px 84px #0e101b33",
+        "purpose": "Modal tasks"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2,.8,.2,1)",
+        "purpose": "Controls and panels"
+      },
+      {
+        "name": "selection",
+        "value": ".24s",
+        "purpose": "Metric underline"
+      },
+      {
+        "name": "timeline",
+        "value": ".46s",
+        "purpose": "Series changes"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "Compact rail",
+        "value": "1220px"
+      },
+      {
+        "name": "Drawer",
+        "value": "1000px"
+      },
+      {
+        "name": "Stacked panels",
+        "value": "810px"
+      },
+      {
+        "name": "Two metric columns",
+        "value": "680px"
+      },
+      {
+        "name": "Small metrics",
+        "value": "385px"
+      },
+      {
+        "name": "Short range",
+        "value": "378px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action",
+      "html": "<button class=\"ds-btn\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M5 12h14M12 5v14\"/></svg>New project</button>",
+      "css": ".ds-btn{font-family:\"Geist Variable\",sans-serif;letter-spacing:-.168px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:515;font-size:13.5px;line-height:1.4;color:var(--ink,#191a20);background:white;border:1px solid #dcdfe4;border-radius:8px;min-height:35px;padding:6px 13px;cursor:pointer;box-shadow:0 1px 2px #1017270a,inset 0 -1px 1px #10182804;background:linear-gradient(180deg,#df2028,#c9131c);border-color:#c6121a;color:white;box-shadow:inset 0 1px 0 #ffffff34,0 2px 3px #83111b18}.ds-btn:hover{background:#bc111a;border-color:#b30914;box-shadow:0 3px 8px #87141824;transform:translateY(-1px)}.ds-btn:focus-visible{outline:2px solid #db2832;outline-offset:2px}.ds-btn:active{transform:scale(.982)}"
+    },
+    {
+      "name": "Default button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Secondary action",
+      "html": "<button class=\"ds-btn\">Rename</button>",
+      "css": ".ds-btn{font-family:\"Geist Variable\",sans-serif;letter-spacing:-.168px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:515;font-size:13.5px;line-height:1.4;color:var(--ink,#191a20);background:white;border:1px solid #dcdfe4;border-radius:8px;min-height:35px;padding:6px 13px;cursor:pointer;box-shadow:0 1px 2px #1017270a,inset 0 -1px 1px #10182804;}.ds-btn:hover{background:var(--faint,#f7f8fa);border-color:#bfc4cb}.ds-btn:focus-visible{outline:2px solid #db2832;outline-offset:2px}.ds-btn:active{transform:scale(.982)}"
+    },
+    {
+      "name": "Danger button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action",
+      "html": "<button class=\"ds-btn\">Delete</button>",
+      "css": ".ds-btn{font-family:\"Geist Variable\",sans-serif;letter-spacing:-.168px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:515;font-size:13.5px;line-height:1.4;color:var(--ink,#191a20);background:white;border:1px solid #dcdfe4;border-radius:8px;min-height:35px;padding:6px 13px;cursor:pointer;box-shadow:0 1px 2px #1017270a,inset 0 -1px 1px #10182804;color:#b4141c}.ds-btn:hover{background:var(--faint,#f7f8fa);border-color:#bfc4cb}.ds-btn:focus-visible{outline:2px solid #db2832;outline-offset:2px}.ds-btn:active{transform:scale(.982)}"
+    },
+    {
+      "name": "Ghost button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Close a dialog",
+      "html": "<button class=\"ds-btn\" aria-label=\"Close\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M6 6l12 12M6 18L18 6\"/></svg></button>",
+      "css": ".ds-btn{font-family:\"Geist Variable\",sans-serif;letter-spacing:-.168px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:515;font-size:13.5px;line-height:1.4;color:var(--ink,#191a20);background:white;border:1px solid #dcdfe4;border-radius:8px;min-height:35px;padding:6px 13px;cursor:pointer;box-shadow:0 1px 2px #1017270a,inset 0 -1px 1px #10182804;background:transparent;box-shadow:none;color:var(--soft,#424650);border-color:transparent;min-height:33px;width:34px;padding:0}.ds-btn:hover{background:#f1f2f5;color:var(--ink,#191a20)}.ds-btn:focus-visible{outline:2px solid #db2832;outline-offset:2px}.ds-btn:active{transform:scale(.982)}"
+    },
+    {
+      "name": "Project name",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Editable text field.",
+      "html": "<input class=\"ds-field\" aria-label=\"Project name\" placeholder=\"My project\">",
+      "css": ".ds-field{font-family:\"Geist Variable\",sans-serif;letter-spacing:-.168px;font-weight:425;font-size:13.5px;line-height:1.45;color:var(--ink,#191a20);caret-color:var(--accent,#cc141d);background:white;border:1px solid #dcdfe5;border-radius:8px;padding:8px 11px;box-shadow:0 1px 2px #10131c06}.ds-field:focus{outline:none;border-color:#d74750;box-shadow:0 0 0 3px #ffe7e8}"
+    },
+    {
+      "name": "Current destination",
+      "kind": "nav",
+      "refersTo": "nav-current",
+      "description": "Active sidebar item.",
+      "html": "<a class=\"ds-nav\" href=\"#overview\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z\"/></svg>Overview</a>",
+      "css": ".ds-nav{font-family:\"Geist Variable\",sans-serif;letter-spacing:-.168px;display:flex;align-items:center;gap:11px;padding:0 11px;height:37px;border-radius:8px;font-size:14px;text-decoration:none}.ds-nav[aria-current],.ds-nav:hover{background:#fce9eb;color:#c31620;font-weight:570}.ds-nav svg{stroke-width:2;width:17.5px;height:17.5px}.ds-nav:focus-visible{outline:2px solid #db2832;outline-offset:2px;outline-offset:-2px}"
+    },
+    {
+      "name": "Count",
+      "kind": "chip",
+      "refersTo": "count",
+      "description": "Collection size.",
+      "html": "<span class=\"ds-count\">6</span>",
+      "css": ".ds-count{font-family:\"Geist Variable\",sans-serif;letter-spacing:-.168px;font-size:12px;font-weight:530;background:#eeeff2;color:#626674;min-width:21px;height:20px;display:inline-grid;place-items:center;border-radius:6px;letter-spacing:0}"
+    },
+    {
+      "name": "Project list",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Project identity and trailing status.",
+      "html": "<section class=\"ds-panel\"><h2>Projects</h2><button>Hanoryx Web<span>Healthy</span></button></section>",
+      "css": ".ds-panel{font-family:\"Geist Variable\",sans-serif;letter-spacing:-.168px;background:white;border:1px solid var(--line,#e4e6eb);border-radius:13px;overflow:clip;color:var(--ink,#191a20)}.ds-panel h2{font-size:16px;letter-spacing:-.025em;margin:0;padding:0 21px;line-height:59px;font-weight:600}.ds-panel button{font-family:\"Geist Variable\",sans-serif;letter-spacing:-.168px;display:flex;align-items:center;justify-content:space-between;font-weight:550;font-size:14px;min-height:70px;width:100%;padding:13px 21px;background:white;border:0;border-top:1px solid var(--line,#e4e6eb);cursor:pointer}.ds-panel span{color:#147854;font-size:12.5px;font-weight:475}.ds-panel span:before{content:\"\";display:inline-block;width:7px;height:7px;background:#14b67a;border-radius:50%;margin-right:7px}.ds-panel button:hover{background:#fafafb}.ds-panel button:focus-visible{outline:2px solid #db2832;outline-offset:2px;outline-offset:-2px}"
+    },
+    {
+      "name": "Period comparison",
+      "kind": "custom",
+      "refersTo": "timeline",
+      "description": "Current and previous series.",
+      "html": "<svg class=\"ds-plot\" viewBox=\"0 0 260 78\" role=\"img\" aria-label=\"Requests and previous period\"><path d=\"M0 20H260M0 40H260M0 60H260\" stroke=\"var(--line,#e4e6eb)\" stroke-dasharray=\"3 4\"/><path d=\"M0 55L35 43 50 46 80 50 95 42 115 48 145 34 180 42 212 25 231 39 260 30\" stroke=\"#858e9e\" stroke-width=\"1.45\" stroke-dasharray=\"4 4\"/><path d=\"M0 50L22 31 38 42 60 34 78 41 94 36 116 22 134 34 160 28 175 33 189 19 205 27 226 10 244 22 260 16\" stroke=\"var(--trace,#ec3139)\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>",
+      "css": ".ds-plot{width:100%;fill:none}.ds-plot path{vector-effect:non-scaling-stroke}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Technical atlas",
+    "overview": "Fine rules divide a white canvas into comparable regions. The supplied Hanoryx mark anchors the navigation. Red connects the selected metric to its timeline.\n\nKeep project names and values prominent. Align activity rows so a reader can scan status and freshness down the right edge.",
+    "keyCharacteristics": [
+      "Compact controls with visible focus",
+      "Solid and dashed comparison lines",
+      "Aligned names, metadata and states"
+    ],
+    "rules": [
+      {
+        "name": "The Comparison Rule",
+        "body": "Distinguish periods by stroke pattern as well as color.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do pair status colors with text or a result icon.",
+      "Do keep both periods on the same scale."
+    ],
+    "donts": [
+      "Don't show a missing sample as zero.",
+      "Don't let long names displace the trailing state."
+    ]
+  }
+}
