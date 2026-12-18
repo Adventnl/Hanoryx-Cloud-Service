@@ -1,0 +1,12 @@
+.chartPulse {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chartPulse {
+    display: block;
+    animation: sweep 7s linear infinite;
+  }
+  .plot:hover .chartPulse {
+    display: none;
+  }
+}

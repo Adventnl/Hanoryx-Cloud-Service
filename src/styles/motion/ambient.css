@@ -1,0 +1,91 @@
+@media (prefers-reduced-motion: no-preference) {
+  .shell:before {
+    content: "";
+    position: fixed;
+    inset: -12%;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 32% 46% at 75% 35%, #2155bc38, transparent),
+      radial-gradient(ellipse 40% 26% at 36% 48%, #00cfdf19, transparent);
+    animation: drift 16s ease-in-out infinite alternate;
+  }
+  .projectMap {
+    animation: field 12s linear infinite;
+  }
+  .node:after {
+    background: linear-gradient(90deg, #236b8990 35%, #86faff, #236b8990 65%) 0
+      0/240% 100%;
+    animation: stream 2.8s linear infinite;
+  }
+  .rightNode:after {
+    animation-direction: reverse;
+  }
+  .node:nth-child(3n):after {
+    animation-delay: -1s;
+  }
+  .node:nth-child(3n + 1):after {
+    animation-delay: -2s;
+  }
+  .node:before,
+  .status i {
+    animation: beacon 3s ease-in-out infinite alternate;
+  }
+  .clickable > svg:first-child,
+  .line .projectLogo {
+    transition: transform 0.4s var(--ease);
+  }
+  .clickable:hover > svg:first-child,
+  .line:hover .projectLogo {
+    transform: translateX(3px) rotate(-9deg) scale(1.09);
+  }
+  .loginArt path {
+    stroke-dasharray: 140 30 400 20;
+    animation: sweep 12s linear infinite;
+  }
+  .loginArt path:nth-child(even) {
+    animation-direction: reverse;
+  }
+  .loginMain .brand img {
+    animation: floatMark 3s infinite alternate ease-in-out;
+  }
+}
+@keyframes drift {
+  from {
+    translate: -9% -4%;
+    rotate: -9deg;
+  }
+  to {
+    translate: 10% 9%;
+    rotate: 12deg;
+  }
+}
+@keyframes stream {
+  to {
+    background-position: -240% 0;
+  }
+}
+@keyframes field {
+  to {
+    background-position:
+      0 0,
+      calc(50% + 20px) calc(50% + 20px);
+  }
+}
+@keyframes beacon {
+  to {
+    box-shadow: 0 0 10px currentColor;
+    scale: 0.8;
+  }
+}
+@keyframes sweep {
+  to {
+    stroke-dashoffset: -1014;
+  }
+}
+@keyframes floatMark {
+  to {
+    translate: 0 -5px;
+    rotate: 5deg;
+  }
+}

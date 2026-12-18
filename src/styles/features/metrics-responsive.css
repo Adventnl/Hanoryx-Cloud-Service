@@ -1,0 +1,43 @@
+@media (max-width: 680px) {
+  .head .range.btn {
+    padding-inline: 8px;
+  }
+  .head .range svg:last-of-type {
+    display: none;
+  }
+}
+.trace path {
+  transition: d 0.46s var(--ease);
+}
+.range b {
+  display: none;
+  font-weight: 510;
+}
+@media (max-width: 680px) {
+  .range b {
+    display: block;
+  }
+  .range span {
+    display: none;
+  }
+  .head > .actions:has(.icon) {
+    width: 100%;
+  }
+  .head > .actions:has(.icon) .range {
+    margin-right: auto;
+  }
+  .head > .actions:has(.icon) .range span {
+    display: block;
+  }
+  .head > .actions:has(.icon) .range b {
+    display: none;
+  }
+}
+@media (max-width: 378px) {
+  .head > .actions:has(.icon) .range span {
+    display: none;
+  }
+  .head > .actions:has(.icon) .range b {
+    display: block;
+  }
+}

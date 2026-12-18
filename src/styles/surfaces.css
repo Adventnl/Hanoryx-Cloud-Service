@@ -1,0 +1,72 @@
+.body {
+  transition: margin-left 0.32s var(--ease);
+}
+aside,
+header {
+  border: 0;
+}
+.globalSearch,
+kbd {
+  border: none;
+}
+.globalSearch {
+  background: #102536;
+}
+main :is(.line, .pad, .tools, .panelHead, dl, .disk) {
+  padding-inline: 3px;
+}
+main .line {
+  min-height: 56px;
+  padding-block: 9px;
+}
+main .panelHead {
+  min-height: 44px;
+  padding-block: 7px;
+}
+main :is(.pad, .tools) {
+  padding-block: 9px;
+}
+main :is(.line, .disk, .tools, .metrics, .tabs, .metrics button) {
+  border-color: #6bcfff20;
+}
+.metrics button:before {
+  display: none;
+}
+main .clickable:hover,
+.popup button:hover,
+tr:hover {
+  background-color: #12344a;
+}
+main .head > .inline {
+  min-width: 0;
+  max-width: 100%;
+}
+.popup,
+dialog {
+  background:
+    radial-gradient(ellipse at top right, #174766, transparent 66%), #102639;
+  box-shadow:
+    0 18px 55px #000b,
+    0 5px 14px #010b18aa;
+  border-radius: 14px;
+}
+.popup {
+  transform-origin: top right;
+}
+.popup.left {
+  transform-origin: top left;
+}
+.popup > button:not(.line):hover,
+.popup .line:hover,
+dialog .clickable:hover {
+  background: #22506b;
+}
+dialog::backdrop {
+  background: #010913bf;
+}
+dialog .panelHead {
+  background: #23608340;
+}
+dialog :is(input:not([hidden]), select, textarea) {
+  background-color: #071726;
+}

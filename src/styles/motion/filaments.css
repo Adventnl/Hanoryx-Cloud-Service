@@ -1,0 +1,53 @@
+.filaments {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 64px;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 24%,
+    #000 76%,
+    transparent
+  );
+}
+.filaments svg {
+  width: 100%;
+  height: 100%;
+  transform-origin: var(--pivot, 50%) center;
+  transition: transform 0.52s var(--ease);
+  opacity: 0.6;
+}
+@media (max-width: 760px) {
+  .filaments {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .filaments:hover svg {
+    transform: translateY(var(--bend, 0)) scaleX(1.25);
+    opacity: 1;
+  }
+  .filaments path {
+    animation: weave 5s ease-in-out infinite alternate;
+  }
+  .filaments path:nth-child(4n) {
+    stroke-dasharray: 14 75;
+    animation: streamLine 4s linear infinite;
+  }
+}
+@keyframes weave {
+  from {
+    transform: scaleY(0.26);
+    opacity: 0.32;
+  }
+  to {
+    transform: scaleY(1.24);
+    opacity: 0.93;
+  }
+}
+@keyframes streamLine {
+  to {
+    stroke-dashoffset: -178;
+  }
+}

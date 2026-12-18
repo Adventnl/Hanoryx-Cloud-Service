@@ -1,0 +1,165 @@
+.gauge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: 12px;
+  color: var(--soft);
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+.gauge strong {
+  display: block;
+  color: var(--accent);
+  font: 600 21px "Chakra Petch";
+}
+.vessel {
+  display: block;
+  width: 70px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 31% 19%, #68cdff65, transparent 39%),
+    radial-gradient(ellipse at 60% 75%, #125579, #061027 68%);
+  box-shadow:
+    inset 1px 1px 2px #ceffff,
+    inset -2px -2px 5px #4567ea,
+    0 5px 23px #0084ff38;
+  transition: scale 0.35s var(--ease);
+}
+.gauge:is(:hover, :focus-visible) .vessel {
+  scale: 1.1;
+}
+.vessel:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 21% 8% at 43% 12%, white, transparent 95%),
+    radial-gradient(ellipse 4% 13% at 9% 43%, #acfcff, transparent),
+    radial-gradient(ellipse 24% 9% at 55% 92%, #b8ffffb8, transparent),
+    radial-gradient(
+      circle,
+      transparent 52%,
+      #00124859 61%,
+      #3dccff6e 66%,
+      white 73%
+    );
+  rotate: calc(-27deg + var(--tilt, 0deg));
+  transition: rotate 0.4s ease-out;
+}
+.water {
+  position: absolute;
+  inset: 0 -50% auto;
+  height: 160%;
+  transform-origin: 50% 0;
+  rotate: var(--tilt, 0deg);
+  transition:
+    rotate 0.52s cubic-bezier(0.2, 1.9, 0.4, 1),
+    top 0.85s var(--ease);
+  background:
+    radial-gradient(ellipse at 34% 28%, #03ebff, transparent 35%),
+    linear-gradient(#80ffff, #008eea 22%, #2030a8 62%);
+}
+.water:before,
+.water:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -5px;
+  width: 200%;
+  height: 11px;
+  background:
+    radial-gradient(ellipse 25% 50% at 25% 65%, #c5ffff 94%, transparent 100%),
+    radial-gradient(ellipse 25% 45% at 75% 83%, #46caff 94%, transparent 100%);
+  background-size: 25% 100%;
+}
+.water:after {
+  opacity: 0.55;
+  scale: -1 1;
+  top: -7px;
+}
+.water i {
+  position: absolute;
+  left: 39%;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  box-shadow:
+    inset 1px 1px 1px white,
+    inset -1px -1px 1px #1e56be;
+  opacity: 0;
+}
+.water i:nth-child(2) {
+  left: 57%;
+  width: 3px;
+  height: 3px;
+}
+.water i:nth-child(3) {
+  left: 48%;
+}
+@media (max-width: 760px) {
+  .gauge {
+    gap: 7px;
+    margin: 0;
+    font-size: 11px;
+  }
+  .gauge strong {
+    font-size: 16px;
+  }
+  .vessel {
+    width: 46px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vessel:after {
+    animation: glint 4s ease-in-out infinite alternate;
+  }
+  .water:before {
+    animation: wave 3s linear infinite;
+  }
+  .water:after {
+    animation: wave 4.6s linear infinite reverse;
+  }
+  .water i {
+    animation: bubble 3s infinite;
+  }
+  .water i:nth-child(2) {
+    animation-delay: -1.3s;
+  }
+  .water i:nth-child(3) {
+    animation-delay: -2.1s;
+  }
+}
+@keyframes wave {
+  to {
+    translate: -25%;
+  }
+}
+@keyframes bubble {
+  from {
+    translate: 0 68px;
+  }
+  50%,
+  88% {
+    opacity: 0.8;
+  }
+  to {
+    translate: 4px 4px;
+    opacity: 0;
+  }
+}
+
+@keyframes glint {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}

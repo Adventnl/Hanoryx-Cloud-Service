@@ -1,0 +1,202 @@
+.range {
+  position: relative;
+  cursor: pointer;
+  gap: 9px;
+  color: #b0c7da;
+}
+.range select {
+  inset: 0;
+  position: absolute;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.range:focus-within {
+  outline: 2px solid var(--accent);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+.metrics button {
+  position: relative;
+  padding: 22px clamp(20px, 2vw, 34px) 20px;
+}
+.metrics button + button:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20px;
+  bottom: 20px;
+  width: 1px;
+  background: var(--line);
+}
+.metrics button:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--trace);
+  transform: scaleX(0);
+  transition: transform 0.24s var(--ease);
+}
+.metrics button:hover {
+  background: #102536;
+}
+.metrics button[aria-pressed="true"] {
+  background: linear-gradient(0deg, #0c4058, transparent);
+}
+.metrics button[aria-pressed="true"]:after {
+  transform: scaleX(1);
+}
+.metrics button[aria-pressed="true"] > span,
+.metrics button[aria-pressed="true"] svg {
+  color: #68ebff;
+}
+.metrics button > span,
+.metrics button > div,
+.metrics small {
+  display: flex;
+  align-items: center;
+}
+.metrics button > span {
+  gap: 8px;
+  color: #b0c7da;
+  font-weight: 490;
+  font-size: 13.5px;
+}
+.metrics button > div {
+  gap: 11px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+.metrics b {
+  font-size: 27px;
+  font-weight: 590;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.metrics em {
+  font-size: 19px;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: -0.025em;
+  margin-left: 3px;
+}
+.metrics small {
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 510;
+  color: #61efc2;
+  background: #173a38;
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.metrics button[aria-pressed="true"] small svg,
+.metrics small svg {
+  color: inherit;
+  stroke-width: 2.2;
+}
+.metrics small.neutral {
+  color: #b0c7da;
+  background: #102536;
+}
+.plotWrap {
+  display: grid;
+  grid-template-columns: 45px 1fr;
+  grid-template-rows: clamp(178px, 15vw, 254px) 28px;
+  margin: 32px 29px 0 19px;
+  column-gap: 12px;
+  color: var(--dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.yaxis,
+.xaxis {
+  display: flex;
+  justify-content: space-between;
+}
+.yaxis {
+  align-items: end;
+  flex-direction: column;
+  margin: -9px 0;
+}
+.xaxis {
+  grid-column: 2;
+  align-items: end;
+}
+.yaxis span {
+  white-space: nowrap;
+}
+.plot {
+  position: relative;
+  cursor: crosshair;
+  min-width: 0;
+  touch-action: pan-y;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot path {
+  vector-effect: non-scaling-stroke;
+}
+.cursor {
+  position: absolute;
+  pointer-events: none;
+  height: 100%;
+  border-left: 1px dashed #6b707f;
+  top: 0;
+}
+.cursor i {
+  width: 11px;
+  height: 11px;
+  background: var(--trace);
+  border: 2px solid white;
+  box-shadow: 0 1px 4px #43030930;
+  border-radius: 50%;
+  position: absolute;
+  translate: -55% 50%;
+}
+.cursor div {
+  position: absolute;
+  top: 5%;
+  width: 160px;
+  background: #0a1623;
+  color: white;
+  padding: 12px;
+  border-radius: 9px;
+  box-shadow: 0 5px 16px #0b0c111c;
+}
+.cursor span {
+  color: #d7d8de;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+}
+.cursor b {
+  color: white;
+  font-weight: 520;
+}
+.legend {
+  justify-content: center;
+  font-size: 12.5px;
+  color: #b0c7da;
+  gap: 8px;
+  margin: 20px 0 21px;
+}
+.legend span {
+  width: 19px;
+  border-top: 2px solid var(--trace);
+  border-radius: 2px;
+}
+.legend span + span {
+  border-top: 2px dashed #858e9e;
+  margin-left: 14px;
+}

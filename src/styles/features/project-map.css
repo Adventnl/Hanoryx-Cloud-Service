@@ -1,0 +1,115 @@
+.projectMap {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 28% 1fr 28%;
+  grid-template-rows: repeat(3, 1fr);
+  height: clamp(310px, 27vw, 415px);
+  padding: 3% 4%;
+  margin-block: -10px;
+  background:
+    radial-gradient(ellipse 46% 60% at center, #004d805e, transparent),
+    radial-gradient(#3a89ad45 0.7px, transparent 1px) center/20px 20px;
+}
+.projectGlobe {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(44%, 29vw, 440px);
+  aspect-ratio: 1;
+  display: block;
+}
+.node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 9px 0;
+  position: relative;
+}
+.node > span {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.node strong {
+  font-size: clamp(15px, 1.25vw, 20px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.node:after {
+  content: "";
+  height: 1px;
+  background: linear-gradient(90deg, #236b89, #54d9ff85);
+  flex: 1;
+  min-width: 10px;
+  transition: box-shadow 0.25s;
+}
+.node:before {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  rotate: 45deg;
+  box-shadow: 0 0 12px #24edff;
+}
+.node.rightNode {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.node.rightNode .status {
+  justify-content: end;
+}
+.node.rightNode:before {
+  left: 0;
+}
+.node:hover,
+.node:focus-visible {
+  color: var(--accent);
+  translate: 4px 0;
+}
+.node.rightNode:hover {
+  translate: -4px 0;
+}
+.node {
+  transition:
+    translate 0.3s var(--ease),
+    color 0.2s;
+}
+.node:hover:after {
+  background: var(--trace);
+  box-shadow: 0 0 9px #00ecff;
+}
+@media (max-width: 760px) {
+  .projectMap {
+    height: auto;
+    padding: 240px 0 0;
+    grid-template-columns: 1fr 12px 1fr;
+  }
+  .projectGlobe {
+    width: 245px;
+    margin-block: 0;
+  }
+  .node {
+    gap: 7px;
+  }
+  .node .projectLogo {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+  }
+  .node:after,
+  .node:before {
+    display: none;
+  }
+  .node strong {
+    font-size: 14px;
+  }
+  .metrics b {
+    font-size: 22px;
+  }
+}

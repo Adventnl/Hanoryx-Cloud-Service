@@ -1,0 +1,85 @@
+dialog {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  width: min(460px, 95vw);
+  max-height: 90dvh;
+  box-shadow: 0 24px 84px #0e101b33;
+  background: var(--surface);
+
+  border-radius: 4px;
+  animation: dialog 0.3s var(--ease);
+}
+dialog.wide {
+  width: min(720px, 95vw);
+}
+dialog::backdrop,
+.shade {
+  background: #010913b0;
+  animation: fade 0.2s;
+}
+dialog .panelHead {
+  padding: 14px 20px;
+}
+dialog h2 {
+  font-size: 18px;
+}
+.form {
+  display: grid;
+  gap: 17px;
+  padding: 22px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.form > label {
+  display: grid;
+  gap: 6px;
+  font-weight: 530;
+  font-size: 13px;
+}
+.form small {
+  font-weight: 420;
+}
+.form dl {
+  background: #102536;
+  border-radius: 9px;
+  padding: 7px 14px;
+}
+.form dl div {
+  padding: 6px 0;
+  font-size: 13px;
+}
+.form code {
+  overflow-wrap: anywhere;
+}
+.form .line {
+  padding: 10px;
+  min-height: 48px;
+}
+.form .tools {
+  padding: 0 0 12px;
+}
+footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 15px 21px;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.toast {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: 24px;
+  translate: -50% 0;
+  background: #0a1623;
+  color: white;
+  border-radius: 10px;
+  font-size: 13.5px;
+  padding: 12px 18px;
+  box-shadow: 0 6px 20px #171b2426;
+  animation: enter 0.22s var(--ease);
+  max-width: 90vw;
+}

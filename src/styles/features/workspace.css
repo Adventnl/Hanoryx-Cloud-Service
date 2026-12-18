@@ -1,0 +1,123 @@
+.studio {
+  display: grid;
+  grid-template-columns: 204px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.studio > .panel:first-child > button {
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.studio > .panel:first-child > button[aria-pressed="true"] {
+  background: var(--blush);
+  color: var(--accent);
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  padding: 10px 14px;
+  border-bottom: 1px solid #193346;
+  text-align: left;
+}
+th {
+  background: var(--faint);
+  font-weight: 550;
+}
+th small {
+  display: inline;
+  margin: 0 3px;
+  font-size: 11px;
+}
+td button:not(.btn) {
+  width: 100%;
+  min-height: 26px;
+}
+textarea.editor {
+  height: 240px;
+  background: #0a1623;
+  color: #ebefff;
+  border: none;
+  border-radius: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 18px;
+}
+dl {
+  padding: 8px 21px;
+}
+dl div {
+  display: grid;
+  grid-template-columns: minmax(95px, 36%) 1fr;
+  gap: 10px;
+  padding: 11px 0;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+  align-items: center;
+}
+dt {
+  color: var(--dim);
+}
+dd {
+  min-width: 0;
+  font-weight: 485;
+}
+dd .btn {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.disk {
+  padding: 0 21px 15px;
+}
+.disk .line {
+  padding-inline: 0;
+}
+progress {
+  display: block;
+  border: 0;
+  height: 7px;
+  width: 100%;
+  appearance: none;
+  accent-color: var(--accent);
+}
+progress::-webkit-progress-bar {
+  background: var(--faint);
+  border-radius: 5px;
+}
+progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 5px;
+}
+.log {
+  display: grid;
+  grid-template-columns: 104px 56px minmax(150px, 1fr) 2fr 74px;
+  width: 100%;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 20px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.log time,
+.log code {
+  color: var(--dim);
+}
+.preview {
+  padding: 48px;
+  display: grid;
+  gap: 24px;
+  background: var(--faint);
+  min-height: 320px;
+}

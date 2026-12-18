@@ -1,0 +1,17 @@
+.notice {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #382918;
+  color: #ffc17a;
+  font-size: 13px;
+}
+.notice .btn {
+  margin-left: auto;
+}
+.notice i {
+  background: #d98715;
+}

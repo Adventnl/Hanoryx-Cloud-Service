@@ -1,0 +1,209 @@
+:root {
+  font-family: "Space Grotesk Variable", sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  --ink: #e3f5ff;
+  --soft: #bed3e2;
+  --dim: #93b0c6;
+  --line: #213e51;
+  --faint: #102536;
+  --surface: #0b1c2b;
+  color-scheme: dark;
+  --paper: #060e19;
+  --accent: #68ebff;
+  --trace: #35e5ff;
+  --blush: #103547;
+  --green: #61efc2;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: var(--paper);
+}
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+button,
+a,
+select {
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    border-color 0.16s,
+    box-shadow 0.18s,
+    transform 0.16s var(--ease);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: inherit;
+}
+button:active:not(:disabled),
+.btn:active:not(:disabled) {
+  transform: scale(0.982);
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 2px solid #68ebff;
+  outline-offset: 2px;
+}
+button svg,
+a svg,
+.inline svg,
+.line > svg,
+.btn svg,
+header svg {
+  flex: none;
+  stroke-width: 1.75;
+}
+button,
+select,
+a {
+  touch-action: manipulation;
+}
+h1,
+h2,
+p,
+dl,
+dd,
+pre {
+  margin: 0;
+}
+h1,
+h2,
+strong,
+b {
+  font-weight: 600;
+}
+h1 {
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+  font-weight: 630;
+}
+h2 {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+p {
+  color: var(--dim);
+  line-height: 1.6;
+}
+small {
+  font-size: 12.5px;
+  color: var(--dim);
+  display: block;
+  line-height: 1.5;
+}
+code,
+pre,
+.editor,
+.log {
+  font-family: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+pre,
+.editor {
+  padding: 21px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.9;
+  background: #0a1623;
+  color: var(--ink);
+}
+hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 6px 0;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.muted,
+.dim,
+.age,
+.context {
+  color: var(--dim);
+}
+.dim,
+.age,
+.context,
+.foot,
+.pager {
+  font-size: 13px;
+}
+.green {
+  color: var(--green);
+}
+.red,
+[role="alert"] {
+  color: #ff8894;
+}
+.amber {
+  color: #ffc17a;
+}
+.inline,
+.actions,
+.head,
+.btn,
+.link,
+.context,
+.tools,
+.search,
+.line,
+.panelHead,
+.pager,
+.status,
+.commit,
+.tabs,
+.legend,
+.selector,
+header,
+.sideTop,
+.sideBottom button,
+.group a,
+.brand,
+.host small,
+.globalSearch {
+  display: flex;
+  align-items: center;
+}
+.actions,
+.inline,
+.context,
+.tools {
+  gap: 10px;
+}
+.actions,
+.context,
+.tools {
+  flex-wrap: wrap;
+}

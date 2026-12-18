@@ -1,0 +1,147 @@
+.head,
+.panelHead {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.head {
+  min-height: 38px;
+}
+.head > .actions > .btn {
+  height: 37px;
+}
+.panel {
+  min-width: 0;
+  overflow: clip;
+}
+.panelHead {
+  padding: 8px 14px;
+  min-height: 46px;
+}
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  align-items: start;
+}
+.stack {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.line {
+  width: 100%;
+  gap: 13px;
+  min-height: 70px;
+  padding: 13px 21px;
+  font-size: 13.5px;
+  text-align: left;
+}
+.line + .line,
+.disk + .disk,
+.line + .tools,
+.tools + .line {
+  border-top: 1px solid #213e51;
+}
+.line strong {
+  font-weight: 550;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.line small {
+  margin-top: 2px;
+}
+.line strong,
+.line small,
+.commit {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
+}
+.line small .commit {
+  display: flex;
+}
+.line > .grow {
+  overflow-wrap: anywhere;
+}
+.line > .muted:last-child {
+  color: #b0c7da;
+  transition: transform 0.2s;
+}
+.clickable:hover,
+.log:hover,
+tr:hover {
+  background: #0a1826;
+}
+.clickable:hover > .muted:last-child {
+  transform: translateX(2px);
+  color: var(--ink);
+}
+.line:focus-visible,
+.group a:focus-visible,
+.metrics button:focus-visible {
+  outline-offset: -2px;
+}
+.projectLogo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  flex: none;
+}
+.status {
+  font-size: 12.5px;
+  font-weight: 475;
+  gap: 7px;
+  white-space: nowrap;
+  color: #b0c7da;
+}
+.status.green {
+  color: #61efc2;
+}
+.status.red {
+  color: #ff8894;
+}
+.status.amber {
+  color: #ffc17a;
+}
+.releaseState {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: white;
+  margin-right: 1px;
+}
+.releaseState.ok {
+  background: #15ac75;
+}
+.releaseState.ok svg {
+  stroke-width: 3;
+}
+.releaseState.bad {
+  background: #103547;
+  color: #ff8894;
+}
+.releaseState.building {
+  color: #ffc17a;
+}
+.commit {
+  gap: 5px;
+}
+.commit span {
+  padding: 0 2px;
+}
+.commit code {
+  background: #102536;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  margin-left: 4px;
+}
+.age {
+  font-size: 12.5px;
+  white-space: nowrap;
+}

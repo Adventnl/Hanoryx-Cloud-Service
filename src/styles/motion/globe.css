@@ -1,0 +1,153 @@
+.scene {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-width: 0;
+}
+
+.projectGlobe {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #07537a38, transparent);
+}
+.projectGlobe:not(:has(canvas))::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border: 1px solid #59cee58a;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 28% 22%, #efffff, transparent 10%),
+    radial-gradient(
+      ellipse 85% 66% at 15% 90%,
+      #192482 23%,
+      #6566ff 61%,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at 68% 15%,
+      #072852,
+      #1fa5ea 35%,
+      #72ffff 42%,
+      #1150af 60%
+    );
+  box-shadow:
+    inset 0 0 17px #adffff,
+    0 0 36px #39baff32;
+}
+.globeCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.globeCanvas:active {
+  cursor: grabbing;
+}
+.globeCanvas:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 50%;
+}
+.globeFlight {
+  display: none;
+  position: fixed;
+  inset: var(--bar) 0 0 var(--side);
+  z-index: 3;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+}
+.collapsed .globeFlight {
+  left: 0;
+}
+@media (max-width: 1000px) {
+  .globeFlight,
+  .collapsed .globeFlight {
+    left: 0;
+  }
+}
+main[data-flight] .globeFlight {
+  display: block;
+}
+.globeFlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--flight-shade, 0);
+  background:
+    radial-gradient(circle at 50% 48%, #0c2d46, transparent 62%),
+    radial-gradient(#549abb38 0.6px, transparent 1px) 0 0 / 31px 31px,
+    #060e19;
+}
+.globeFlight .globeCanvas {
+  opacity: var(--globe-opacity, 1);
+
+  pointer-events: none;
+}
+.globeFlight span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 24px 0 0 26px;
+  padding-left: 13px;
+  border-left: 1px solid #ffbe7c;
+  color: #ffe0be;
+  text-shadow: 0 0 8px #060e19;
+  font:
+    13px "IBM Plex Mono",
+    monospace;
+  opacity: var(--pin-opacity, 0);
+  max-width: 42%;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main:is(
+      [data-flight="departure"],
+      [data-flight="orbit"],
+      [data-flight="approach"]
+    )
+    .scene {
+    opacity: 0;
+  }
+}
+.head > .inline {
+  flex-wrap: wrap;
+}
+.head h1 {
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main:not([data-flight]) .scene > *,
+  main:is([data-flight="landing"], [data-flight="return"]) .scene > * {
+    animation: arrive 0.48s var(--ease) backwards;
+  }
+  .scene > :nth-child(2) {
+    --lag: 55ms;
+  }
+  .scene > :nth-child(3) {
+    --lag: 95ms;
+  }
+  .scene > :nth-child(n + 4) {
+    --lag: 135ms;
+  }
+  main:not([data-flight]) .scene > *,
+  main:is([data-flight="landing"], [data-flight="return"]) .scene > * {
+    animation-delay: var(--lag, 0ms);
+  }
+  main:is(
+      [data-flight="departure"],
+      [data-flight="orbit"],
+      [data-flight="approach"]
+    )
+    .scene {
+    pointer-events: none;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: perspective(950px) translate3d(0, 25px, -52px) rotateX(-4deg);
+  }
+}

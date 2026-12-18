@@ -18,4 +18,8 @@ Install Chromium once with `npx playwright install chromium`. Run `npm test` to 
 
 All records and events are synthetic. Browser storage holds the local demo, including uploaded files (256 KiB each) and query history. Use sample data only. Passwords and secret values are discarded. Clear site data to reset. Private links are scoped to this browser session.
 
-`src/model.ts` defines fixtures and types. `src/client.ts` handles snapshot storage. `src/store.ts` handles navigation, operation state and event simulation. Feature views live alongside shared UI primitives. A Rust integration will need authorized command and query endpoints, server-side state and event delivery in place of client mutations. The Studio-style interfaces are original React components. No upstream Studio source, real SQL execution, authentication, agent, backup, deployment or provider integration is included. No live gates in `build.md` have been tested.
+`src/main.tsx` starts the console. `src/app` owns routing and the shell, `src/pages` composes route views, and `src/features` holds feature workflows and detail views. Shared React components live in `src/components` and shared hooks in `src/hooks`. `src/animations/globe` owns flight timing, orbit input, and WebGL rendering. `src/styles/index.css` defines stylesheet order.
+
+`src/domain` defines the shared data model. `src/state` owns navigation, persistence coordination, and operation commands. `src/simulation` owns local snapshot storage, sample data, and simulated progression. Run `npm run check:boundaries` to check import direction, cycles, and reachability through both eager and lazy routes. The production build runs the same check.
+
+The Studio-style interfaces are original React components. The live integration plan and acceptance gates are in `build.md`.

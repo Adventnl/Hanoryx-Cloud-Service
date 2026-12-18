@@ -1,0 +1,73 @@
+.btn {
+  justify-content: center;
+  gap: 7px;
+  background: var(--surface);
+  border: none;
+  box-shadow:
+    0 1px 2px #1017270a,
+    inset 0 -1px 1px #10182804;
+  border-radius: 8px;
+  min-height: 35px;
+  padding: 6px 13px;
+  font-weight: 515;
+  font-size: 13.5px;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.btn:hover:not(:disabled),
+.range:hover {
+  background: var(--faint);
+  border-color: #49738a;
+}
+.btn.icon {
+  width: 34px;
+  min-height: 33px;
+  padding: 0;
+  flex: none;
+}
+.ghost {
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+  color: var(--soft);
+}
+.btn.ghost:hover:not(:disabled) {
+  border-color: transparent;
+  background: #102536;
+  color: var(--ink);
+}
+.btn.danger {
+  color: #ff8894;
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--paper);
+  font-weight: 650;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%
+  );
+}
+.btn.primary:hover:not(:disabled) {
+  background: #aeffff;
+  box-shadow: 0 4px 22px #35e5ff38;
+}
+.link {
+  font-weight: 510;
+  gap: 5px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.link:hover {
+  color: var(--accent);
+}
+.link svg {
+  transition: transform 0.2s var(--ease);
+}
+.link:hover svg {
+  transform: translateX(2px);
+}

@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run check:boundaries && tsc --noEmit && vite build",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
     "preview": "vite preview",
     "test": "npm run build && node tests/flows.mjs",
     "screens": "node tests/screens.mjs",
