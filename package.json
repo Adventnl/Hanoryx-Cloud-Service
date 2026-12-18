@@ -5,9 +5,11 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run check:boundaries && tsc --noEmit && vite build",
+    "build:server": "npm run check:boundaries && tsc --noEmit && vite build --config vite.live.config.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "preview": "vite preview",
     "test": "npm run build && node tests/flows.mjs",
+    "test:server": "npm run build:server && cargo build --locked --manifest-path server/Cargo.toml && node tests/live.mjs",
     "screens": "node tests/screens.mjs",
     "a11y": "npm run build && node tests/accessibility.mjs",
     "motion": "npm run build && node tests/motion.mjs"

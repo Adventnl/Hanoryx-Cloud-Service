@@ -1,0 +1,29 @@
+[Unit]
+Description=Hanoryx Cloud
+After=network.target
+
+[Service]
+Type=exec
+DynamicUser=yes
+StateDirectory=hanoryx-cloud
+StateDirectoryMode=0700
+LoadCredential=owner-token:/etc/hanoryx-cloud/owner-token
+ExecStart=/opt/hanoryx-cloud/current/bin/hanoryx-cloud --token-file %d/owner-token serve --state /var/lib/hanoryx-cloud/control.sqlite3 --assets /opt/hanoryx-cloud/current/dashboard
+Restart=on-failure
+RestartSec=2s
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

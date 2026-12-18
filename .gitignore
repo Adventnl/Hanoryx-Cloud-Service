@@ -2,3 +2,6 @@
 node_modules
 dist
 .impeccable/review
+server/target/
+server-dist/
+__pycache__/

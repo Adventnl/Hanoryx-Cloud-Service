@@ -1,6 +1,6 @@
 # Hanoryx Cloud — Build Plan v3
 
-**Status:** Owner decisions incorporated; implementation and live integrations have not been verified. Sections 22–30 provide mandatory detail and acceptance criteria, and take precedence over any less-specific wording above.
+**Status:** See [PROGRESS.md](PROGRESS.md) for verified implementation and open gates. Sections 22–30 provide mandatory detail and acceptance criteria, and take precedence over any less-specific wording above.
 
 **Authority:** This plan supersedes the earlier Supabase-distribution-based plan. The six explicit owner decisions below are binding. Proposed implementation details remain subject to evidence. Do not claim existing repositories, credentials, integrations or hardware have been inspected.
 
@@ -60,9 +60,9 @@ The diagram is conceptual: each service is bound to exactly its authorized backe
 
 ## 4. Component reuse and feasibility gates
 
-Use upstream services as independently versioned dependencies, not copied backend source unless necessary. PostgreSQL is the shared engine. PostgREST is a candidate per-project REST process; Supabase Auth is a candidate per-project identity process; Supabase Storage may be dedicated per project or shared only after its tenant implementation is proven safe. Realtime, Edge Functions, analytics and pooling are optional capabilities, not mandatory stack components. Use a supported gateway/reverse proxy chosen after inventory. Do not assume hosted Supabase Management API or private platform services are available.
+Keep pinned upstream source for Supabase Auth, Storage, PostgREST and postgres-meta in [separate component directories](vendor/supabase/README.md). Reuse their service implementations and migrations. Build and run each as an independently versioned component. PostgreSQL remains the shared engine, with separate databases and credentials per enabled project. Each enabled project has its own Auth, REST and Storage service configuration. Keep Storage instances dedicated until any shared arrangement passes the isolation proof. Realtime, Edge Functions, analytics and pooling are optional. Choose a supported gateway after inventory. Use APIs available in the pinned self-hosted components.
 
-Studio reuse: inspect pinned source, monorepo packages, server routes, postgres-meta, API clients, authentication, feature flags, build tooling and licenses. Prefer a small maintained adaptation boundary around table editor, SQL editor, schema/policy and database metadata views. Preserve visual language. Test whether upstream UI expects hosted endpoints or singleton configuration. If extraction requires a large fragile fork, present evidence and alternatives before replacing the agreed interface strategy. Retain upstream copyright, license and notice requirements; inspect component-specific licenses and trademarks. Maintain a provenance and patch manifest.
+Use the copied Studio logic for the separate Database, Auth and Storage sections of the shared Hanoryx dashboard. Reuse table, SQL, schema and policy operations through their existing postgres-meta contracts. Keep Hanoryx code focused on resolving the authorized project, provisioning its resources, and routing requests. Check each imported Studio path for hosted-only endpoints and singleton configuration before wiring it into the dashboard. If extraction requires a large fragile fork, present evidence and alternatives before replacing the agreed interface strategy. Retain upstream copyright, licenses and notices, and record revisions and local patches in the source manifest.
 
 ### Mandatory two-project proof before full implementation
 

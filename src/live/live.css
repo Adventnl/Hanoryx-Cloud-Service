@@ -1,0 +1,127 @@
+body {
+  margin: 0;
+}
+
+.live-console {
+  min-height: 100dvh;
+}
+
+.live-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: .75rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.live-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 20px;
+  font-weight: 680;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+
+.live-header .brand img {
+  width: 2rem;
+  height: 2rem;
+  margin-right: .25rem;
+  border-radius: .5rem;
+}
+
+.live-header .brand span {
+  color: var(--soft);
+  font-weight: 475;
+}
+
+.live-main {
+  max-width: 66rem;
+  padding: clamp(1rem, 5vw, 4rem);
+  margin: auto;
+}
+
+.live-main h1,
+.live-main h2 {
+  margin: 0 0 1rem;
+}
+
+.live-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.live-form,
+.live-project {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--surface);
+}
+
+.live-form {
+  display: grid;
+  gap: .75rem;
+  align-content: start;
+  max-width: 32rem;
+}
+
+.live-form label {
+  display: grid;
+  gap: .4rem;
+}
+
+.live-form input {
+  width: 100%;
+  min-height: 2.5rem;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  padding: .5rem;
+}
+
+.live-form .btn {
+  justify-self: start;
+}
+
+.live-list {
+  display: grid;
+  gap: .45rem;
+  list-style: none;
+  padding: 0;
+}
+
+.live-list .btn {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: left;
+}
+
+.live-project {
+  margin-top: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.live-project dt {
+  font-weight: 600;
+}
+
+.live-project dd {
+  margin: 0 0 .6rem;
+}
+
+.live-error {
+  color: #ffa6aa;
+}
+
+@media (max-width: 40rem) {
+  .live-workspace {
+    grid-template-columns: 1fr;
+  }
+}

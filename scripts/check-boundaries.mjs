@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const root = fileURLToPath(new URL("../src/", import.meta.url));
-const entry = join(root, "main.tsx");
+const entries = [join(root, "main.tsx"), join(root, "live", "main.tsx")];
 const extensions = [".ts", ".tsx", ".css"];
 
 function sourceFiles(directory) {
@@ -91,6 +91,7 @@ const allowedLayers = {
     "app",
   ],
   styles: ["styles"],
+  live: ["live", "components", "styles"],
   "main.tsx": ["app", "animations", "styles"],
 };
 
@@ -131,7 +132,7 @@ function visit(file) {
   visiting.delete(file);
   reachable.add(file);
 }
-visit(entry);
+entries.forEach(visit);
 for (const file of files) {
   if (!reachable.has(file)) issues.add(`Unreachable source: ${label(file)}`);
 }
