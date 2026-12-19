@@ -2,9 +2,11 @@
 
 The private Ubuntu service runs a Rust management API, CLI and shared dashboard. Empty projects store only workspace and operation metadata. Enable PostgreSQL, Auth, REST or Storage per project. Private sites can deploy independently of the database.
 
-## Connect from the Mac
+## Open the dashboard
 
-Connect Tailscale. Start `scripts/connect.sh` if the tunnel is closed. Run `scripts/connect.sh --copy-token` in another terminal and paste into the [dashboard](http://127.0.0.1:7480/). Keep the owner token private. Signing out revokes the browser session.
+Open [console.hanoryx.com](https://console.hanoryx.com/) and sign in with the owner token. Signing out revokes the browser session.
+
+On the Mac, connect to Tailscale and run `scripts/connect.sh --copy-token` to copy the credential. Use `scripts/connect.sh` for private site previews and direct Supabase connections.
 
 - Select a project. **Services** shows observed health. Enable Database before Auth or REST, then Auth before Storage. Start, stop and restart apply to project services only.
 - **Tables**, **SQL** and **Policies** use the selected database's restricted SQL identity and the `app` schema. **Users** creates confirmed application accounts. Registration and email recovery are disabled. **Buckets** creates private buckets.

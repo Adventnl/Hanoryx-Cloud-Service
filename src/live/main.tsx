@@ -1,12 +1,15 @@
 import "@fontsource-variable/space-grotesk";
+import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { Brand } from "../components/Brand";
+import { LoginArt } from "../components/LoginArt";
 import { Button } from "../components/Button";
 import { ApiError, request, type CreatedProject, type Project, type ProjectPage } from "./api";
 import "../styles/base.css";
 import "../styles/components/buttons.css";
 import {Backend} from "./Backend";
+import "../styles/features/login.css";
 import "./live.css";
 
 function Dashboard() {
@@ -103,6 +106,23 @@ function Dashboard() {
     }
   }
 
+  if (signedOut) {
+    return (
+      <main className="login live-login">
+        <LoginArt />
+        <div className="loginMain">
+          <form className="live-form" onSubmit={submit}>
+            <Brand />
+            <h1>Sign in</h1>
+            <label>Owner token <input name="token" type="password" autoComplete="current-password" required maxLength={64} /></label>
+            {message && <p role="alert">{message}</p>}
+            <Button type="submit" primary disabled={busy}>Sign in <ArrowRight size={16} /></Button>
+          </form>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <div className="live-console">
       <header className="live-header">
@@ -111,13 +131,6 @@ function Dashboard() {
       </header>
       <main className="live-main">
         {message && <p className="live-error" role="alert">{message}</p>}
-        {signedOut && (
-          <form className="live-form" onSubmit={submit}>
-            <h1>Sign in</h1>
-            <label>Owner token <input name="token" type="password" autoComplete="current-password" required maxLength={64} /></label>
-            <Button type="submit" primary disabled={busy}>Sign in</Button>
-          </form>
-        )}
         {!signedOut && !page && (
           message
             ? <Button onClick={() => { setMessage(""); reload().catch(fail); }}>Retry</Button>

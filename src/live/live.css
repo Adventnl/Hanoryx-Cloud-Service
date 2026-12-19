@@ -196,3 +196,47 @@ body {
   background: var(--paper);
   color: var(--soft);
 }
+
+.live-login .loginMain {
+  padding: 2rem;
+}
+
+.live-login .live-form {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.live-login .live-form .btn {
+  justify-self: stretch;
+}
+
+.live-login .brand {
+  position: relative;
+  z-index: 1;
+  gap: 5px;
+  font-size: 20px;
+  font-weight: 680;
+}
+
+.live-login .brand img {
+  width: 40px;
+  height: 40px;
+  margin-right: 5px;
+  border-radius: 8px;
+}
+
+@media (max-width: 820px) {
+  .live-login {
+    grid-template-columns: 1fr;
+  }
+
+  .live-login .loginArt {
+    display: none;
+  }
+
+  .live-login .loginMain .brand {
+    display: flex;
+    margin-bottom: 0.75rem;
+  }
+}

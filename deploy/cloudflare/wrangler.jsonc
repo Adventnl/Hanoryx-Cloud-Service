@@ -1,0 +1,17 @@
+{
+  "name": "hanoryx-console",
+  "account_id": "0247048d3068108cdfca3d15e617d040",
+  "main": "console.mjs",
+  "compatibility_date": "2026-12-19",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "console.hanoryx.com", "custom_domain": true }
+  ],
+  "vpc_services": [
+    {
+      "binding": "CONSOLE_ORIGIN",
+      "service_id": "01a28e03-00ce-7e72-b42e-3da46fc43fda"
+    }
+  ]
+}

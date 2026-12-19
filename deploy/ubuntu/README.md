@@ -16,6 +16,18 @@ sudo bash deploy/ubuntu/install-backup.sh
 
 The system service hanoryx-cloud uses a dynamic UID. Its SQLite state is in /var/lib/hanoryx-cloud. Owner and runtime tokens are independent root-only files in /etc/hanoryx-cloud. Replace the owner token with 32 random bytes encoded as hex and restart hanoryx-cloud to invalidate all management logins. The user service hanoryx-runtime owns a private gateway and Podman containers. Its private state and the Podman environment include plaintext service credentials. Limit host and runtime account access. User-defined website credentials use systemd-creds --user. Only SITE_PASSWORD currently has a runtime consumer.
 
+## Console access
+
+Push console changes to Git, deploy the pushed revision to Hanoryx, and verify the browser flow at https://console.hanoryx.com/. The Worker reaches the loopback management service through Cloudflare Workers VPC. The owner session or bearer token is required for management API requests.
+
+Deploy Worker changes from the repository root and verify that unauthenticated management requests return HTTP 401.
+
+```sh
+npx wrangler deploy --config deploy/cloudflare/wrangler.jsonc
+curl --fail https://console.hanoryx.com/healthz
+curl -sS -o /dev/null -w '%{http_code}\n' https://console.hanoryx.com/api/v1/projects
+```
+
 ## Recovery
 
 The timer runs at 03:20 UTC plus up to 15 minutes and keeps the newest 14 scheduled archives. Check `systemctl status hanoryx-backup.service` and `systemctl list-timers hanoryx-backup.timer`. Manual archives are retained separately.

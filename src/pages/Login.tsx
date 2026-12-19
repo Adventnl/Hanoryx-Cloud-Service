@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Brand } from "../components/Brand";
+import { LoginArt } from "../components/LoginArt";
 import { Button } from "../components/Button";
 import { go, route } from "../state/navigation";
 import { audit } from "../state/operations";
@@ -37,28 +38,7 @@ export function Login() {
           : "Sign in";
   return (
     <div className="login">
-      <div className="loginArt">
-        <Brand />
-        <svg viewBox="0 0 700 800" preserveAspectRatio="xMidYMid slice">
-          {Array.from({ length: 54 }, (_, i) => (
-            <path
-              key={i}
-              d={
-                "M-50 " +
-                (690 + i * 8) +
-                "L230 " +
-                (410 + i * 8) +
-                "H375L800 " +
-                (-15 + i * 8)
-              }
-              stroke="white"
-              strokeOpacity={0.2 + i * 0.011}
-              strokeWidth={1 + i * 0.044}
-              fill="none"
-            />
-          ))}
-        </svg>
-      </div>
+      <LoginArt />
       <div className="loginMain">
         <form
           className="form"
