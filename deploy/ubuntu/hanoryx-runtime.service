@@ -1,0 +1,18 @@
+[Unit]
+Description=Hanoryx application gateway and rootless service manager
+After=network.target
+
+[Service]
+Type=exec
+WorkingDirectory=%h/state
+UMask=0077
+ExecStart=/opt/hanoryx-cloud/runtime/hanoryx-cloud --token-file %h/runtime-token runtime
+Restart=on-failure
+RestartSec=3
+MemoryMax=512M
+TasksMax=512
+KillMode=process
+Environment=GOMAXPROCS=2
+
+[Install]
+WantedBy=default.target

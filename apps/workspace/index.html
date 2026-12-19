@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workspace · Hanoryx</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #070e17;
+      color: #eef6ff;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+      color-scheme: dark;
+    }
+    main {
+      max-width: 740px;
+      padding: 0 20px 40px;
+      margin: auto;
+    }
+    header,
+    li,
+    form {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    header,
+    li {
+      justify-content: space-between;
+      border-bottom: 1px solid #213747;
+      padding: 18px 0;
+    }
+    h1 {
+      font-size: 20px;
+      letter-spacing: -0.6px;
+      margin: 0;
+    }
+    h1 span,
+    small {
+      color: #93b0c6;
+      font-weight: 400;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 14px;
+    }
+    button,
+    input,
+    textarea {
+      font: inherit;
+      border-radius: 7px;
+      padding: 10px 13px;
+    }
+    button {
+      cursor: pointer;
+      background: #162939;
+      color: #d8effd;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    button[type="submit"] {
+      background: #7aebef;
+      color: #091624;
+    }
+    input,
+    textarea {
+      border: 1px solid #2f485c;
+      background: #0c1a27;
+      color: inherit;
+      min-width: 0;
+      width: 100%;
+    }
+    section {
+      margin: 26px 0;
+    }
+    #login {
+      max-width: 360px;
+      margin: 12vh auto;
+      display: grid;
+    }
+    form label {
+      display: grid;
+      gap: 5px;
+    }
+    textarea {
+      resize: vertical;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li span {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      flex: 1;
+    }
+    #message {
+      color: #ffb6b6;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 520px) {
+      form,
+      li {
+        flex-wrap: wrap;
+      }
+      li span {
+        min-width: 100%;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Hanoryx <span>Workspace</span></h1>
+      <button id="logout" hidden>Sign out</button>
+    </header>
+    <p role="alert" id="message"></p>
+    <form id="login" hidden>
+      <h2>Sign in</h2>
+      <label
+        >Email<input name="email" type="email" autocomplete="username" required
+      /></label>
+      <label
+        >Password<input
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+      /></label>
+      <button type="submit">Sign in</button>
+    </form>
+    <div id="account" hidden>
+      <small id="identity"></small>
+      <section>
+        <h2>My notes</h2>
+        <form id="note">
+          <textarea
+            placeholder="Write a note"
+            name="body"
+            aria-label="Note"
+            rows="2"
+            maxlength="5000"
+            required
+          ></textarea
+          ><button type="submit">Save</button>
+        </form>
+        <ul id="notes"></ul>
+      </section>
+      <section>
+        <h2>My files</h2>
+        <form id="upload">
+          <input type="file" aria-label="File" name="file" required /><button
+            type="submit"
+          >
+            Upload
+          </button>
+        </form>
+        <ul id="files"></ul>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="./main.js"></script>
+</html>

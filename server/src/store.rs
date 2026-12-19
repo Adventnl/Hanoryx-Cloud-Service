@@ -108,6 +108,12 @@ impl Store {
             1 => {}
             _ => return Err(format!("Unsupported database version {version}").into()),
         }
+        transaction.execute_batch("CREATE TABLE IF NOT EXISTS backend_jobs(
+            id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), request_id TEXT NOT NULL,
+            key TEXT UNIQUE NOT NULL, digest BLOB NOT NULL, kind TEXT NOT NULL, status TEXT NOT NULL,
+            created_at INTEGER NOT NULL DEFAULT(unixepoch()), updated_at INTEGER NOT NULL DEFAULT(unixepoch())
+        ) STRICT;
+        UPDATE backend_jobs SET status='unknown', updated_at=unixepoch() WHERE status='running';")?;
         transaction.commit()?;
         Ok(Self(Mutex::new(db)))
     }
@@ -215,5 +221,80 @@ impl Store {
         let db = self.0.lock().map_err(|_| StoreError::Lock)?;
         db.execute("DELETE FROM sessions WHERE digest = ?", [digest])?;
         Ok(())
+    }
+}
+
+impl Store {
+    pub fn exists(&self, id: Uuid) -> Result<bool, StoreError> {
+        let db = self.0.lock().map_err(|_| StoreError::Lock)?;
+        Ok(db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM projects WHERE id=?)",
+            [id.to_string()],
+            |r| r.get(0),
+        )?)
+    }
+    pub fn begin_job(
+        &self,
+        project: Uuid,
+        request: Uuid,
+        key: Uuid,
+        digest: &[u8],
+        kind: &str,
+    ) -> Result<(Uuid, bool), StoreError> {
+        let db = self.0.lock().map_err(|_| StoreError::Lock)?;
+        let project = project.to_string();
+        let key = key.to_string();
+        if let Some((id, target, previous)) = db
+            .query_row(
+                "SELECT id,project_id,digest FROM backend_jobs WHERE key=?",
+                [&key],
+                |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, Vec<u8>>(2)?,
+                    ))
+                },
+            )
+            .optional()?
+        {
+            if target != project || previous != digest {
+                return Err(StoreError::Conflict);
+            }
+            return Ok((id.parse().map_err(|_| StoreError::Lock)?, false));
+        }
+        let id = Uuid::new_v4();
+        db.execute("INSERT INTO backend_jobs(id,project_id,request_id,key,digest,kind,status) VALUES (?,?,?,?,?,?,'running')",params![id.to_string(),project,request.to_string(),key,digest,kind])?;
+        Ok((id, true))
+    }
+    pub fn finish(&self, id: Uuid, status: &str) -> Result<(), StoreError> {
+        let db = self.0.lock().map_err(|_| StoreError::Lock)?;
+        db.execute(
+            "UPDATE backend_jobs SET status=?,updated_at=unixepoch() WHERE id=?",
+            params![status, id.to_string()],
+        )?;
+        Ok(())
+    }
+    pub fn job(&self, id: Uuid) -> Result<Option<serde_json::Value>, StoreError> {
+        let db = self.0.lock().map_err(|_| StoreError::Lock)?;
+        Ok(db.query_row("SELECT project_id, request_id, kind, status, created_at,updated_at FROM backend_jobs WHERE id=?",[id.to_string()],|r|Ok(serde_json::json!({"id":id,"project_id":r.get::<_,String>(0)?,"request_id":r.get::<_,String>(1)?,"kind":r.get::<_,String>(2)?,"status":r.get::<_,String>(3)?,"created_at":r.get::<_,i64>(4)?,"updated_at":r.get::<_,i64>(5)?}))).optional()?)
+    }
+}
+
+impl Store {
+    pub fn history(&self, id: Uuid) -> Result<serde_json::Value, StoreError> {
+        let db = self.0.lock().map_err(|_| StoreError::Lock)?;
+        let mut stmt=db.prepare("SELECT kind,status,datetime(updated_at,'unixepoch'),id FROM backend_jobs WHERE project_id=? ORDER BY updated_at DESC,rowid DESC LIMIT 50")?;
+        let values = stmt
+            .query_map([id.to_string()], |r| {
+                Ok(serde_json::json!({
+                    "action":r.get::<_,String>(0)?,
+                    "status":r.get::<_,String>(1)?,
+                    "updated_utc":r.get::<_,String>(2)?,
+                    "operation":r.get::<_,String>(3)?
+                }))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(serde_json::Value::Array(values))
     }
 }

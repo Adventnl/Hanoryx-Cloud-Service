@@ -1,4 +1,5 @@
 mod api;
+mod runtime;
 mod store;
 
 use clap::{Parser, Subcommand};
@@ -24,6 +25,14 @@ struct Arguments {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Run the isolated Podman manager and application gateway.
+    Runtime,
+    /// Read a project action as JSON from stdin.
+    Backend {
+        id: Uuid,
+        #[arg(long)]
+        idempotency_key: Option<Uuid>,
+    },
     Serve {
         #[arg(long)]
         state: PathBuf,
@@ -66,6 +75,12 @@ fn run(args: Arguments) -> Result<(), Box<dyn Error>> {
     }
     let base = format!("http://{}:{}/api/v1", Ipv4Addr::LOCALHOST, args.port);
     let request = match args.command {
+        Command::Runtime => {
+            return Ok(tokio::runtime::Builder::new_multi_thread()
+                .enable_all()
+                .build()?
+                .block_on(runtime::serve(token.to_owned()))?);
+        }
         Command::Serve { state, assets } => {
             return tokio::runtime::Builder::new_multi_thread()
                 .enable_all()
@@ -97,7 +112,21 @@ fn run(args: Arguments) -> Result<(), Box<dyn Error>> {
                     )
                     .json(&json!({ "name": name })),
                 Command::Operation { id } => client.get(format!("{base}/operations/{id}")),
-                Command::Serve { .. } => unreachable!(),
+                Command::Backend {
+                    id,
+                    idempotency_key,
+                } => {
+                    let action: runtime::Action = serde_json::from_reader(std::io::stdin())?;
+                    client
+                        .post(format!("{base}/projects/{id}/backend"))
+                        .timeout(Duration::from_secs(150))
+                        .header(
+                            "idempotency-key",
+                            idempotency_key.unwrap_or_else(Uuid::new_v4).to_string(),
+                        )
+                        .json(&action)
+                }
+                Command::Runtime | Command::Serve { .. } => unreachable!(),
             }
         }
     };

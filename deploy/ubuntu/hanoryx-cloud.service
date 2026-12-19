@@ -7,6 +7,7 @@ Type=exec
 DynamicUser=yes
 StateDirectory=hanoryx-cloud
 StateDirectoryMode=0700
+LoadCredential=runtime-token:/etc/hanoryx-cloud/runtime-token
 LoadCredential=owner-token:/etc/hanoryx-cloud/owner-token
 ExecStart=/opt/hanoryx-cloud/current/bin/hanoryx-cloud --token-file %d/owner-token serve --state /var/lib/hanoryx-cloud/control.sqlite3 --assets /opt/hanoryx-cloud/current/dashboard
 Restart=on-failure

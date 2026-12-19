@@ -6,6 +6,7 @@ import { Button } from "../components/Button";
 import { ApiError, request, type CreatedProject, type Project, type ProjectPage } from "./api";
 import "../styles/base.css";
 import "../styles/components/buttons.css";
+import {Backend} from "./Backend";
 import "./live.css";
 
 function Dashboard() {
@@ -148,13 +149,14 @@ function Dashboard() {
             {selected && (
               <section className="live-project" aria-label="Project details">
                 <h2>{selected.name}</h2>
-                <p>No capabilities enabled.</p>
+
                 <dl>
                   <dt>Project ID</dt><dd><code>{selected.id}</code></dd>
                   {created?.project.id === selected.id && (
                     <><dt>Operation</dt><dd><code>{created.operation.id}</code> · Completed</dd></>
                   )}
                 </dl>
+                <Backend key={selected.id} project={selected} onExpired={fail} />
               </section>
             )}
           </>

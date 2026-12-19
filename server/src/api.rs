@@ -22,6 +22,7 @@ const SESSION_SECONDS: i64 = 8 * 60 * 60;
 struct App {
     store: Store,
     owner: [u8; 32],
+    runtime: Option<String>,
 }
 
 pub async fn serve(
@@ -37,11 +38,19 @@ pub async fn serve(
     let app = Arc::new(App {
         store: Store::open(&state)?,
         owner: hash(owner),
+        runtime: std::env::var_os("CREDENTIALS_DIRECTORY")
+            .map(|dir| std::fs::read_to_string(PathBuf::from(dir).join("runtime-token")))
+            .transpose()?
+            .map(|v| v.trim().to_owned()),
     });
     let api = Router::new()
         .route("/session", post(sign_in).delete(sign_out))
         .route("/projects", get(projects).post(create))
         .route("/operations/{id}", get(operation))
+        .route(
+            "/projects/{id}/backend",
+            post(backend).layer(DefaultBodyLimit::max(2_000_000)),
+        )
         .fallback(async || Failure::not_found())
         .layer(DefaultBodyLimit::max(4096))
         .with_state(app);
@@ -265,9 +274,12 @@ async fn operation(
     Path(id): Path<Uuid>,
 ) -> Result<impl IntoResponse, Failure> {
     authorize(&app, &headers)?;
-    Ok(Json(
-        app.store.operation(id)?.ok_or_else(Failure::not_found)?,
-    ))
+    if let Some(job) = app.store.job(id)? {
+        return Ok(Json(job));
+    }
+    Ok(Json(json!(
+        app.store.operation(id)?.ok_or_else(Failure::not_found)?
+    )))
 }
 
 struct Failure(StatusCode, &'static str, &'static str);
@@ -304,7 +316,7 @@ impl From<StoreError> for Failure {
             StoreError::Conflict => Self(
                 StatusCode::CONFLICT,
                 "idempotency_conflict",
-                "This request key was used with a different name.",
+                "This request key was used with a different request.",
             ),
             StoreError::SessionLimit => Self(
                 StatusCode::TOO_MANY_REQUESTS,
@@ -326,4 +338,145 @@ impl From<StoreError> for Failure {
             ),
         }
     }
+}
+
+async fn backend(
+    State(app): State<Arc<App>>,
+    axum::Extension(request): axum::Extension<Uuid>,
+    headers: HeaderMap,
+    Path(id): Path<Uuid>,
+    body: Result<Json<crate::runtime::Action>, JsonRejection>,
+) -> Result<Response, Failure> {
+    use crate::runtime::Action;
+    authorize(&app, &headers)?;
+    if !app.store.exists(id)? {
+        return Err(Failure::not_found());
+    }
+    let Json(action) = body.map_err(Failure::invalid_json)?;
+    if matches!(action, Action::Activity) {
+        return Ok(Json(json!({"data":app.store.history(id)?})).into_response());
+    }
+    let Some(token) = app.runtime.clone() else {
+        if matches!(action, Action::Status) {
+            return Ok(Json(json!({"data":{"services":{},"offline":true}})).into_response());
+        }
+        return Err(Failure(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "disabled",
+            "Install the runtime first.",
+        ));
+    };
+    let value = json!(action);
+    let job = if matches!(
+        action,
+        Action::Usage
+            | Action::Web
+            | Action::Status
+            | Action::Users
+            | Action::Tables
+            | Action::Policies
+            | Action::Buckets
+    ) {
+        None
+    } else {
+        let key = text_header(&headers, "idempotency-key")
+            .and_then(|v| v.parse().ok())
+            .ok_or(Failure(
+                StatusCode::BAD_REQUEST,
+                "invalid_key",
+                "Supply a UUID idempotency key.",
+            ))?;
+        use hmac::{Hmac, Mac};
+        let mut mac = Hmac::<Sha256>::new_from_slice(&app.owner).unwrap();
+        mac.update(value.to_string().as_bytes());
+        let kind = format!(
+            "{} {}",
+            value["action"].as_str().unwrap(),
+            value["service"].as_str().unwrap_or("")
+        )
+        .trim()
+        .to_owned();
+        let (job, fresh) =
+            app.store
+                .begin_job(id, request, key, &mac.finalize().into_bytes(), &kind)?;
+        if !fresh {
+            let op = app.store.job(job)?.ok_or_else(Failure::not_found)?;
+            let code = match op["status"].as_str() {
+                Some("completed") => StatusCode::OK,
+                Some("running") => StatusCode::ACCEPTED,
+                _ => StatusCode::CONFLICT,
+            };
+            return Ok((code, Json(json!({"operation":op,"replayed":true}))).into_response());
+        }
+        Some(job)
+    };
+    let task = tokio::spawn(async move {
+        let client = reqwest::Client::builder()
+            .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(std::time::Duration::from_secs(140))
+            .build()
+            .unwrap();
+        let reply = client
+            .post(format!("http://127.0.0.1:7482/{id}"))
+            .bearer_auth(token)
+            .json(&value)
+            .send()
+            .await;
+        let (status, data) = match reply {
+            Ok(r) => {
+                let status = r.status();
+                match r.json::<serde_json::Value>().await {
+                    Ok(value) => (status, value),
+                    Err(_) => (
+                        StatusCode::SERVICE_UNAVAILABLE,
+                        json!({"error":{"message":"Invalid runtime response. Check activity before retrying."}}),
+                    ),
+                }
+            }
+            Err(_) => (
+                StatusCode::SERVICE_UNAVAILABLE,
+                json!({"error":{"message":"Runtime unavailable. Check project status before retrying."}}),
+            ),
+        };
+        let failed = !status.is_success() || data.get("query_error").is_some();
+        let op = if let Some(job) = job {
+            app.store.finish(
+                job,
+                if status == StatusCode::SERVICE_UNAVAILABLE {
+                    "unknown"
+                } else if failed {
+                    "failed"
+                } else {
+                    "completed"
+                },
+            )?;
+            app.store.job(job)?
+        } else {
+            None
+        };
+        if failed {
+            let message = data["query_error"]
+                .as_str()
+                .or(data["error"]["message"].as_str())
+                .unwrap_or("Runtime request failed.");
+            return Ok((
+                if status.is_success() {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    status
+                },
+                Json(json!({"error":{"message":message},"operation":op})),
+            )
+                .into_response());
+        }
+        Ok(Json(json!({"data":data,"operation":op})).into_response())
+    });
+    task.await.map_err(|_| {
+        Failure(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "interrupted",
+            "Check the operation status.",
+        )
+    })?
 }

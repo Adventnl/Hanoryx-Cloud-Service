@@ -1,5 +1,18 @@
 # Build progress
 
+## 2026-12-19 · Private deployment on Hanoryx
+
+| Scope | Live evidence | Remaining |
+| --- | --- | --- |
+| M2 shared dashboard | `tests/backend-browser.mjs` passed two tabs, delayed SQL switching, insert/edit via Studio query helpers, mobile width and logout on the deployed service. `npm run test:server` and Rust Clippy passed locally. | Advanced schema editing is SQL-based. The table browser reads the first 100 rows. |
+| M3 local sites | `tests/private-site.mjs` passed Basic access, credential rotation, invalid release retention and rollback. The deployed `apps/workspace` used real Supabase JS over the private gateway. `tests/workspace.mjs` verified a saved note and byte-identical file download after reload. | Only prebuilt text assets, up to 100 files and 2 MB serialized. Cloudflare, Git triggers and public routing deferred by owner choice. |
+| M4 backends | CLI enabled PostgreSQL, Auth, REST and Storage for Hanoryx and Sandbox. `tests/backend.mjs` passed SDK 2.120.1 login/refresh, registration denial, concurrent DB identity, auth and role isolation, CRUD/RLS, RPC, private file operations and foreign signed URL rejection. | Email, self-registration, token rotation, general secret delivery and provider revocation remain open. Website password rotation uses systemd-creds. |
+| M5 operations | Controlled Storage restart and REST stop/start returned to ready. Activity and Usage returned actual jobs and cgroup samples. Sample memory was about 101 MB for PostgreSQL, 127 MB for metadata and 10–94 MB per application service. | No arbitrary host imports, native/Docker workload manager or general log/file browser. Podman manages only the dedicated services. |
+| M6 remote development | Existing SSH forwarding used throughout. | Codex session broker, interactive development previews and CodeMachi integration remain open. No CodeMachi checkout was found in the inspected project folders. |
+| M7 recovery | `deploy/ubuntu/verify-backup.sh` and `verify-workspace.py` restored both project databases, roles, SQLite and runtime state. Isolated Auth and Storage read the restored login and object. The test note and object were removed from the live app afterward. A daily encrypted backup completed successfully. | Same-host only. No concurrent-write consistency guarantee, off-host target or full host reboot test. Incomplete operations are marked unknown after control restart. Verify state before retry. |
+
+The dashboard is a system unit and the gateway runs under the dedicated hx-runtime user. The user unit allows 512 tasks because Podman's rootless port helpers exhausted 128 tasks on the second backend. Management and runtime restarts preserved all eight containers. Control traffic and private sites remain on separate origins. The [connection guide](README.md) and [recovery procedure](deploy/ubuntu/README.md) describe their boundaries.
+
 ## 2026-12-18 on Hanoryx
 
 | Milestone | Status | Evidence |

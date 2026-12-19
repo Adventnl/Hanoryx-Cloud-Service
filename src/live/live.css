@@ -12,7 +12,7 @@ body {
   justify-content: space-between;
   gap: 1rem;
   min-height: 4rem;
-  padding: .75rem clamp(1rem, 4vw, 3rem);
+  padding: 0.75rem clamp(1rem, 4vw, 3rem);
   border-bottom: 1px solid var(--line);
 }
 
@@ -22,15 +22,15 @@ body {
   gap: 5px;
   font-size: 20px;
   font-weight: 680;
-  letter-spacing: -.045em;
+  letter-spacing: -0.045em;
   white-space: nowrap;
 }
 
 .live-header .brand img {
   width: 2rem;
   height: 2rem;
-  margin-right: .25rem;
-  border-radius: .5rem;
+  margin-right: 0.25rem;
+  border-radius: 0.5rem;
 }
 
 .live-header .brand span {
@@ -59,20 +59,20 @@ body {
 .live-project {
   padding: 1.25rem;
   border: 1px solid var(--line);
-  border-radius: .75rem;
+  border-radius: 0.75rem;
   background: var(--surface);
 }
 
 .live-form {
   display: grid;
-  gap: .75rem;
+  gap: 0.75rem;
   align-content: start;
   max-width: 32rem;
 }
 
 .live-form label {
   display: grid;
-  gap: .4rem;
+  gap: 0.4rem;
 }
 
 .live-form input {
@@ -81,8 +81,8 @@ body {
   color: inherit;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: .4rem;
-  padding: .5rem;
+  border-radius: 0.4rem;
+  padding: 0.5rem;
 }
 
 .live-form .btn {
@@ -91,7 +91,7 @@ body {
 
 .live-list {
   display: grid;
-  gap: .45rem;
+  gap: 0.45rem;
   list-style: none;
   padding: 0;
 }
@@ -113,7 +113,7 @@ body {
 }
 
 .live-project dd {
-  margin: 0 0 .6rem;
+  margin: 0 0 0.6rem;
 }
 
 .live-error {
@@ -124,4 +124,75 @@ body {
   .live-workspace {
     grid-template-columns: 1fr;
   }
+}
+.live-backend nav,
+.live-tabs,
+.live-service {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.live-backend nav {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.5rem;
+  margin: 1rem 0;
+}
+.live-console .btn[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--blush);
+}
+.live-service {
+  justify-content: space-between;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.live-backend small {
+  display: block;
+  margin: 0.5rem 0;
+  color: var(--soft);
+}
+.live-backend textarea,
+.live-backend pre {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  width: 100%;
+  font: 13px/1.6 monospace;
+  overflow: auto;
+}
+.live-backend textarea {
+  min-height: 12rem;
+  resize: vertical;
+}
+.live-backend summary {
+  cursor: pointer;
+  color: var(--accent);
+  margin: 1rem 0;
+}
+.live-scroll {
+  overflow: auto;
+  max-height: 32rem;
+  margin-top: 1rem;
+}
+.live-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  font: 13px/1.5 monospace;
+  text-align: left;
+}
+.live-scroll :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 0.55rem;
+  white-space: pre;
+  max-width: 35rem;
+  overflow: auto;
+}
+.live-scroll th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  color: var(--soft);
 }

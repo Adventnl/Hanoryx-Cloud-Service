@@ -1,35 +1,45 @@
 # Hanoryx Cloud
 
-Hanoryx Cloud has a private Ubuntu control plane and a separate browser demo. The Ubuntu service runs a Rust API, CLI and dashboard for creating empty project workspaces. It stores project records and creation history in SQLite.
+The private Ubuntu service runs a Rust management API, CLI and shared dashboard. Empty projects store only workspace and operation metadata. Enable PostgreSQL, Auth, REST or Storage per project. Private sites can deploy independently of the database.
 
-## Ubuntu dashboard
+## Connect from the Mac
 
-The installed service listens on `127.0.0.1:7480` on Hanoryx. To reach it from the Mac, open an SSH tunnel and visit [the dashboard](http://127.0.0.1:7480/).
+Connect Tailscale. Start `scripts/connect.sh` if the tunnel is closed. Run `scripts/connect.sh --copy-token` in another terminal and paste into the [dashboard](http://127.0.0.1:7480/). Keep the owner token private. Signing out revokes the browser session.
 
-```sh
-ssh -C -o BatchMode=yes -o ConnectTimeout=10 -o ExitOnForwardFailure=yes \
-  -N -L 127.0.0.1:7480:127.0.0.1:7480 hanorxy
-```
+- Select a project. **Services** shows observed health. Enable Database before Auth or REST, then Auth before Storage. Start, stop and restart apply to project services only.
+- **Tables**, **SQL** and **Policies** use the selected database's restricted SQL identity and the `app` schema. **Users** creates confirmed application accounts. Registration and email recovery are disabled. **Buckets** creates private buckets.
+- **Connect** gives the Supabase JS initialization code. Use the supplied project-specific storage key to avoid session collisions between apps on the same host. The client uses port 7481 through the SSH tunnel. Server-side applications on Hanoryx can use the same URL directly.
+- **Website** deploys HTML and text assets. Set `SITE_PASSWORD` first. Open the resulting private URL with HTTP Basic username `preview`. Replace the password to rotate it. The site runs on port 7483 and has an independent browser origin. Use a recent Chromium browser for project subdomains of localhost. Only deploy trusted client code.
+- **Activity** shows the latest 50 backend jobs. **Usage** samples the project's running containers and shared infrastructure.
 
-The owner token is stored on Hanoryx in `/etc/hanoryx-cloud/owner-token`. In a separate terminal, copy it directly to the Mac clipboard when you need to sign in.
-
-```sh
-ssh -o BatchMode=yes -o ConnectTimeout=10 \
-  hanorxy 'sudo -n cat /etc/hanoryx-cloud/owner-token' | pbcopy
-```
-
-If direct SSH times out while Tailscale is connected, add `-o 'ProxyCommand=/Applications/Tailscale.app/Contents/MacOS/Tailscale nc %h %p'` before `hanorxy`.
-
-The CLI runs against the same API. On Hanoryx, use the installed binary and owner token file.
+The real [Workspace app](apps/workspace) uses Supabase JS for password login, private notes and file transfers. To install on a fresh project with all four services enabled and a site password set, run the following from the Mac with the tunnel open. Omit `--init` on redeploy. It creates a notes table and files bucket on initial setup. Add an account under Users.
 
 ```sh
-sudo /opt/hanoryx-cloud/current/bin/hanoryx-cloud \
-  --token-file /etc/hanoryx-cloud/owner-token --json projects
-sudo /opt/hanoryx-cloud/current/bin/hanoryx-cloud \
-  --token-file /etc/hanoryx-cloud/owner-token create 'My project'
+ssh -o BatchMode=yes -o ConnectTimeout=10 hanorxy 'sudo -n cat /etc/hanoryx-cloud/owner-token' |
+  node apps/workspace/deploy.mjs PROJECT_UUID --init
 ```
 
-See [Ubuntu installation](deploy/ubuntu/README.md) and [milestone evidence](PROGRESS.md).
+## API and CLI
+
+Use the installed CLI on Hanoryx. The backend command reads a single JSON action from stdin. Use `--idempotency-key UUID` on retries. A repeated mutation returns the original operation without replaying result data.
+
+```sh
+hx() { sudo /opt/hanoryx-cloud/current/bin/hanoryx-cloud --token-file /etc/hanoryx-cloud/owner-token --json "$@"; }
+hx projects
+hx create 'My project'
+echo '{"action":"enable","service":"database"}' | hx backend PROJECT_UUID
+echo '{"action":"query","sql":"select current_database(), current_user"}' | hx backend PROJECT_UUID
+echo '{"action":"status"}' | hx backend PROJECT_UUID
+hx operation OPERATION_UUID
+```
+
+The browser and CLI both POST to `/api/v1/projects/{uuid}/backend`. See [supported action types](server/src/runtime/mod.rs). The control service authenticates to the runtime with a separate private credential. The runtime resolves the binding and talks to postgres-meta, Auth or Storage. Project SQL credentials, JWT signing secrets and administrative tokens stay on the host.
+
+## Client contract
+
+Verified with `@supabase/supabase-js` 2.120.1. The path prefix is the project UUID. Auth supports password sessions, refresh, get user and logout under `/auth/v1`. REST and RPC use `/rest/v1`. Use schema `app`, grant explicitly to `<database>_user` or `<database>_anonymous`, enable RLS, and reference `app.uid()` in policies. The [Workspace migration](apps/workspace/deploy.mjs) shows an example. Storage uses `/storage/v1` and an 8 MiB file limit. Paths start with the authenticated user's UUID and a slash. Only signed reads work without the project API key. The gateway buffers responses up to 10 MiB. Access tokens last 15 minutes and may outlive logout until expiry.
+
+No external PostgreSQL port, Realtime, Edge Functions, social login, mail delivery or full SDK compatibility is provided. Public publishing and repository triggers are disabled. See [installation and recovery](deploy/ubuntu/README.md) and [milestones](PROGRESS.md).
 
 ## Backend source
 

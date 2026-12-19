@@ -106,6 +106,7 @@ for (const [file, edges] of graph) {
   for (const specifier of dependencies(file)) {
     if (!specifier.startsWith(".")) continue;
     const target = resolveImport(file, specifier);
+    if (layer(file) === "live" && target === resolve(root, "../vendor/supabase/studio/packages/pg-meta/src/query/Query.utils.ts")) continue;
     if (!sources.has(target)) {
       issues.add(`${label(file)} imports unresolved source ${specifier}`);
       continue;

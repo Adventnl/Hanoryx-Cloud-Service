@@ -6,7 +6,9 @@ publish = false
 
 [dependencies]
 axum = "0.8.9"
+base64 = "0.22"
 clap = { version = "4.6.7", features = ["derive"] }
+hmac = "0.12"
 reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "json"] }
 rusqlite = { version = "0.40.2", features = ["bundled"] }
 serde = { version = "1.0", features = ["derive"] }
@@ -14,5 +16,5 @@ serde_json = "1.0"
 sha2 = "0.10"
 subtle = "2.6"
 tokio = { version = "1.54.1", features = ["macros", "net", "rt-multi-thread", "signal"] }
-tower-http = { version = "0.6.11", features = ["fs"] }
+tower-http = { version = "0.6.11", features = ["fs", "cors", "compression-gzip"] }
 uuid = { version = "1.29.3", features = ["v4", "serde"] }

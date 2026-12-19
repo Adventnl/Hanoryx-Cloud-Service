@@ -24,6 +24,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@supabase/supabase-js": "2.120.1",
     "@types/react": "19.2.15",
     "@types/react-dom": "19.2.3",
     "@types/three": "^0.187.0",
