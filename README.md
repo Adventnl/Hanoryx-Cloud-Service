@@ -70,3 +70,5 @@ Demo records and events are synthetic. Browser storage holds the local demo, inc
 `src/domain` defines the shared data model. `src/state` owns navigation, persistence coordination, and operation commands. `src/simulation` owns local snapshot storage, sample data, and simulated progression. Run `npm run check:boundaries` to check import direction, cycles, and reachability through both eager and lazy routes. The production build runs the same check.
 
 The Ubuntu dashboard starts in `src/live/main.tsx` and uses the API in `server/src`. See [build.md](build.md) for the live integration plan and acceptance gates.
+
+2026
