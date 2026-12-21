@@ -12,6 +12,31 @@ export type Site = {
   updated: number;
 };
 
+export async function siteFiles(list: File[]) {
+  if (
+    list.length > 100 ||
+    list.reduce((n, file) => n + file.size, 0) > 1_500_000
+  )
+    throw Error("Select up to 100 text files totaling 1.5 MB.");
+  const paths = list.map((file) =>
+    file.webkitRelativePath
+      ? file.webkitRelativePath.split("/").slice(1).join("/")
+      : file.name,
+  );
+  if (new Set(paths).size !== paths.length)
+    throw Error("Use unique file paths.");
+  const unsupported = paths.find(
+    (path) => !/\.(html|js|css|mjs|svg|json|txt)$/.test(path),
+  );
+  if (unsupported) throw Error("Unsupported site file: " + unsupported);
+  const batch = Object.fromEntries(
+    await Promise.all(
+      list.map(async (file, index) => [paths[index], await file.text()]),
+    ),
+  );
+  return batch;
+}
+
 export function Website({
   site,
   view,
@@ -45,27 +70,7 @@ export function Website({
     setIssue("");
     setReading(true);
     try {
-      if (
-        list.length > 100 ||
-        list.reduce((n, file) => n + file.size, 0) > 1_500_000
-      )
-        throw Error("Select up to 100 text files totaling 1.5 MB.");
-      const paths = list.map((file) =>
-        file.webkitRelativePath
-          ? file.webkitRelativePath.split("/").slice(1).join("/")
-          : file.name,
-      );
-      if (new Set(paths).size !== paths.length)
-        throw Error("Use unique file paths.");
-      const unsupported = paths.find(
-        (path) => !/\.(html|js|css|mjs|svg|json|txt)$/.test(path),
-      );
-      if (unsupported) throw Error("Unsupported site file: " + unsupported);
-      const batch = Object.fromEntries(
-        await Promise.all(
-          list.map(async (file, index) => [paths[index], await file.text()]),
-        ),
-      );
+      const batch = await siteFiles(list);
       if (batch["index.html"] !== undefined) {
         setHtml(batch["index.html"]);
         delete batch["index.html"];
@@ -114,7 +119,7 @@ export function Website({
               >
                 Open private preview
               </a>
-              {view === "Website" && (
+              {(view === "Website" || view === "SiteControls") && (
                 <Button
                   disabled={busy}
                   onClick={() => {
@@ -127,7 +132,7 @@ export function Website({
               )}
             </div>
           )}
-          {view === "Website" && site.previous && (
+          {(view === "Website" || view === "SiteControls") && site.previous && (
             <div className="actions">
               <Button
                 disabled={busy}

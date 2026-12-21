@@ -47,9 +47,290 @@
   background: var(--paper);
   color: var(--soft);
 }
-.hosting { min-width: 0; grid-template-columns: minmax(0, 1fr); }
-.hosting .grow, .hosting small { overflow-wrap: anywhere; white-space: normal; }
-.hosting .form, .hosting label { display: grid; gap: 8px; }
-.hosting .form { margin-top: 14px; }
-.hosting summary { cursor: pointer; }
-.hosting .actions { flex-wrap: wrap; }
+.hostTabs,
+.hostSummary,
+.setupSteps,
+.setupSteps button,
+.setupFooter,
+.setupBody .toggle,
+.choiceGrid button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hostTabs {
+  padding: 0;
+  flex: none;
+  gap: 24px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.hostTabs button {
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--dim);
+  padding: 10px 2px 13px;
+  border-bottom: 2px solid transparent;
+}
+.hostTabs button:is([aria-current], :hover) {
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.hostTabs button:focus-visible {
+  outline-offset: -3px;
+}
+.hostSummary {
+  flex-wrap: wrap;
+  font-size: 18px;
+}
+.hostSummary small {
+  margin-left: auto;
+}
+.hosting .line :is(small, strong),
+.review .line :is(small, strong) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.hosting .actions,
+.onboard .actions {
+  flex-wrap: wrap;
+}
+.hosting .line > svg:first-child,
+.choiceGrid button > svg:first-child {
+  color: var(--accent-text);
+}
+.hosting .line > svg:first-child {
+  width: 19px;
+}
+.onboard {
+  width: min(100%, 960px);
+  margin-inline: auto;
+}
+.setupSteps {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto 24px;
+  gap: 0;
+}
+.setupSteps li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.setupSteps li:last-child {
+  flex: 0;
+}
+.setupSteps li:not(:last-child):after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+  margin: 0 16px;
+}
+.setupSteps button {
+  font-weight: 500;
+  gap: 8px;
+}
+.setupSteps button span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font: 12px var(--mono);
+}
+.setupSteps [aria-current] button {
+  opacity: 1;
+  cursor: default;
+  color: var(--accent-text);
+}
+.setupSteps [aria-current] span {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+.setupBody {
+  margin: 0;
+  padding: 24px;
+  display: grid;
+  gap: 21px;
+  border: 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.setupBody label {
+  display: grid;
+  gap: 7px;
+  font-weight: 500;
+}
+.setupBody label small {
+  font-weight: 400;
+}
+.setupBody .toggle {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.setupBody input[type="checkbox"] {
+  width: 17px;
+  min-height: 17px;
+  flex-shrink: 0;
+  margin: 0;
+}
+.setupBody summary {
+  cursor: pointer;
+  font-weight: 500;
+  margin: 8px 0;
+}
+.setupBody :is(textarea, input:not([type="checkbox"])) {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.setupBody .btn[aria-pressed="true"],
+.choiceGrid button:hover {
+  border-color: var(--accent);
+  background: var(--blush);
+  color: var(--accent-text);
+}
+.setupBody .actions {
+  gap: 8px;
+}
+.choiceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.choiceGrid button {
+  padding: 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 96px;
+}
+.choiceGrid button > span {
+  flex: 1;
+}
+.choiceGrid strong {
+  font-size: 16px;
+}
+.choiceGrid small {
+  margin-top: 5px;
+}
+.setupFooter {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  flex-wrap: wrap;
+}
+.inspected {
+  padding: 16px;
+  background: var(--faint);
+  border-left: 3px solid var(--sase);
+  overflow-wrap: anywhere;
+}
+.inspected p {
+  font-size: 13px;
+  margin-top: 3px;
+}
+.review .line {
+  padding-inline: 0;
+}
+.review p {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .choiceGrid {
+    grid-template-columns: 1fr;
+  }
+  .choiceGrid button {
+    padding: 12px;
+    min-height: 76px;
+  }
+  .setupSteps li {
+    flex: 1;
+    justify-content: center;
+  }
+  .setupSteps li:last-child {
+    flex: 1;
+  }
+  .setupSteps li:not(:last-child):after {
+    display: none;
+  }
+  .setupSteps button {
+    flex-direction: column;
+    font-size: 12px;
+  }
+  .setupBody {
+    padding: 16px;
+  }
+  .hostTabs {
+    gap: 16px;
+  }
+  .hostSummary small {
+    width: 100%;
+  }
+}
+
+main .scene[data-workload] > * {
+  animation: none !important;
+}
+.trafficGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+.trafficCard {
+  display: grid;
+  background: var(--paper, white);
+  gap: 6px;
+  padding: 18px 18px 10px;
+}
+.trafficCard strong {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.trafficCard svg {
+  width: 100%;
+  height: 65px;
+  color: var(--sase);
+}
+.trafficCaption {
+  border-top: 1px solid var(--line);
+  display: block;
+  padding: 12px 18px;
+}
+.trafficEvent {
+  display: grid;
+  grid-template-columns: 1fr 2fr 0.6fr 0.8fr;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.trafficEvent strong {
+  color: var(--sase);
+}
+.trafficEvent strong[data-failed="true"] {
+  color: #ab421d;
+}
+.trafficEvent span:last-child {
+  text-align: right;
+}
+@media (max-width: 680px) {
+  .trafficGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trafficCard {
+    padding: 10px;
+  }
+  .trafficCard strong {
+    font-size: 19px;
+  }
+  .trafficEvent {
+    font-size: 12px;
+  }
+}

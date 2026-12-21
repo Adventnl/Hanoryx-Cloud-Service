@@ -1,3 +1,4 @@
+import { onboarding } from "./onboarding.mjs";
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -143,6 +144,7 @@ try {
     .getByText("Install the runtime first.")
     .waitFor();
   assert.equal((await cli("projects")).projects[0].name, "Browser workspace");
+  await onboarding(page, base, (await cli("projects")).projects[0]);
 
   const key = randomUUID();
   const first = await cli("create", "CLI workspace", "--idempotency-key", key);

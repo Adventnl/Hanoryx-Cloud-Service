@@ -11,6 +11,10 @@ export function readings() {
     const services = samples.flatMap((sample) =>
       Object.values(sample.services),
     );
+    for (const project of projects) {
+      if (project.workloadReady !== undefined)
+        services.push(project.workloadReady ? "ready" : "unavailable");
+    }
     const ready = services.filter((state) => state === "ready").length;
     const disks = (samples.find((sample) => sample.disks)?.disks ?? "")
       .split("\n")

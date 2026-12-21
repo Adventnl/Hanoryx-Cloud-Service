@@ -4,8 +4,29 @@ dir=$(dirname "$0")
 source "$dir/transport.sh"
 cli='sudo -n /opt/hanoryx-cloud/current/bin/hanoryx-cloud --token-file /etc/hanoryx-cloud/owner-token --json'
 case "${1:-}" in
+  wiki-codex)
+    [[ ${2:-} =~ ^[0-9a-f-]{36}$ ]] || exit 2
+    ssh "${ssh_args[@]}" "$target" "cd /tmp && sudo -n -Hu hx-runtime env XDG_RUNTIME_DIR=/run/user/\$(id -u hx-runtime) podman exec hx-app-$2 node /app/wiki.cjs" |
+      python3 "$dir/wiki-codex.py"
+    exit ;;
+  wiki-login)
+    [[ ${2:-} =~ ^[0-9a-f-]{36}$ ]] || exit 2
+    exec ssh "${ssh_args[@]}" "$target" "cd /tmp && sudo -n -Hu hx-runtime env XDG_RUNTIME_DIR=/run/user/\$(id -u hx-runtime) podman exec hx-app-$2 /app/athenaeum-core --vault /data key login" ;;
+  onboard)
+    repo=$(printf '%s' "${2:?Supply GitHub repository}" | tr '[:upper:]' '[:lower:]')
+    repo=${repo#https://github.com/}
+    repo=${repo%/}
+    repo=${repo%.git}
+    [[ $repo =~ ^[a-z0-9-]+/[a-z0-9_.-]+$ ]] || exit 2
+    root="$dir/../deploy/ubuntu"
+    COPYFILE_DISABLE=1 tar --format=ustar -C "$root" -czf - hosting.py continuous/{install.sh,profile.py,apps.json,sync.py,deploy.py,serve.cjs,wiki.cjs} |
+      ssh "${ssh_args[@]}" "$target" "set -e; d=\$(mktemp -d); trap 'rm -rf \$d' EXIT; tar xzf - -C \$d; sudo -n bash \$d/continuous/install.sh '$repo'"
+    exit ;;
   forward) shift; exec "$dir/connect.sh" --only "$@" ;;
   connect) shift; exec "$dir/connect.sh" "$@" ;;
+  stalwart-login)
+    [[ ${2:-} =~ ^[0-9a-f-]{36}$ ]] || exit 2
+    exec ssh "${ssh_args[@]}" "$target" "cd /tmp && sudo -n -Hu hx-runtime env XDG_RUNTIME_DIR=/run/user/\$(id -u hx-runtime) podman logs hx-app-$2 2>&1 | grep -A3 'Stalwart bootstrap mode' | tail -4" ;;
   projects) exec ssh "${ssh_args[@]}" "$target" "$cli projects" ;;
   create)
     quoted=$(printf '%s' "${2:?Supply a name}" | sed "s/'/'\\\\''/g")
@@ -18,7 +39,7 @@ case "${1:-}" in
   start|stop|restart) payload="{\"action\":\"control_app\",\"command\":\"$1\"}" ;;
   deploy) payload=$(node -e 'console.log(JSON.stringify({action:"install_app",image:process.argv[1],port:Number(process.argv[2]||0)}))' -- "${3:?Supply image}" "${4:-0}") ;;
   backend) payload=$(cat) ;;
-  *) echo 'hx projects | create NAME | forward PORT | connect [--copy-token|--mail|PORT...] | mail [status|check|start|stop|restart] | deploy ID IMAGE [PORT] | status|check|start|stop|restart|backend ID'; exit 2 ;;
+  *) echo 'hx onboard GITHUB_URL | projects | stalwart-login ID | create NAME | forward PORT | connect [--copy-token|--mail|PORT...] | mail [status|check|start|stop|restart] | deploy ID IMAGE [PORT] | status|check|start|stop|restart|backend ID'; exit 2 ;;
 esac
 [[ ${2:-} =~ ^[0-9a-f-]{36}$ ]] || exit 2
 printf '%s' "$payload" | ssh "${ssh_args[@]}" "$target" "$cli backend $2"

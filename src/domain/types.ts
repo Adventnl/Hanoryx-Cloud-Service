@@ -72,6 +72,9 @@ export type Session = {
 };
 
 export type Project = {
+  bridge?: boolean;
+  workload?: string;
+  workloadReady?: boolean;
   id: string;
   name: string;
   created: number;

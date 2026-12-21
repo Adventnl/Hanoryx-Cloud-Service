@@ -44,6 +44,7 @@ type Table = {
 type Tab =
   | "Usage"
   | "Activity"
+  | "Releases"
   | "Website"
   | "Services"
   | "Tables"
@@ -53,7 +54,7 @@ type Tab =
   | "Buckets"
   | "Connect";
 export type BackendView =
-  Tab | "Database" | "Secrets" | "Site" | "Files" | "Disks";
+  Tab | "Database" | "Secrets" | "SiteControls" | "Site" | "Files" | "Disks";
 const databaseTabs = ["Tables", "SQL", "Policies"] as const;
 const costs = {
   database: "Shared PostgreSQL and metadata · ~191 MB",
@@ -106,16 +107,26 @@ function Grid({
 export function Backend({
   project,
   view,
+  readings,
+  initialRuntime,
+  initialSite,
 }: {
+  initialRuntime?: Project["runtime"];
+  initialSite?: Site;
+  readings?: { rows?: Row[]; error?: string };
   project: Project;
   view: BackendView;
 }) {
-  const [site, setSite] = useState<Site>();
-  const [state, setState] = useState<Status>();
+  const [site, setSite] = useState<Site | undefined>(initialSite);
+  const [state, setState] = useState<Status | undefined>(
+    initialRuntime
+      ? { database: "", role: "", url: "", anon: "", ...initialRuntime }
+      : undefined,
+  );
   const initialTab: Tab =
     view === "Database"
       ? "Tables"
-      : ["Secrets", "Site", "Files"].includes(view)
+      : ["Secrets", "Site", "SiteControls", "Files"].includes(view)
         ? "Website"
         : view === "Disks"
           ? "Services"
@@ -125,7 +136,18 @@ export function Backend({
   const [busy, setBusy] = useState("");
   const [job, setJob] = useState("");
   const [sql, setSql] = useState("select current_database(), current_user;");
-  const [rows, setRows] = useState<Row[]>();
+  const [loadedRows, setRows] = useState<Row[]>();
+  const rows = readings
+    ? readings.rows?.filter((row) =>
+        view === "Releases"
+          ? /^(install_app|deploy|rollback|unpublish|check_update)$/.test(
+              String(row.action),
+            )
+          : view !== "Usage" ||
+            project.runtime?.services.database ||
+            !String(row.service).startsWith("Shared "),
+      )
+    : loadedRows;
   const [tables, setTables] = useState<Table[]>([]);
   const [table, setTable] = useState<Table>();
   const [original, setOriginal] = useState<Row>();
@@ -188,9 +210,27 @@ export function Backend({
       )
         return;
     }
+    if (next === "Releases") {
+      const history = await call<Row[]>("activity");
+      setRows(
+        history.filter((row) =>
+          /^(install_app|deploy|rollback|unpublish|check_update)$/.test(
+            String(row.action),
+          ),
+        ),
+      );
+    }
     if (next === "Website") setSite(await call("web"));
     if (next === "Tables") setTables(await call("tables"));
-    if (["Usage", "Activity", "Users", "Buckets", "Policies"].includes(next))
+    if (next === "Usage") {
+      const rows = await call<Row[]>("usage");
+      setRows(
+        project.runtime?.services.database
+          ? rows
+          : rows.filter((row) => !String(row.service).startsWith("Shared ")),
+      );
+    }
+    if (["Activity", "Users", "Buckets", "Policies"].includes(next))
       setRows(await call(next.toLowerCase()));
   }
 
@@ -205,11 +245,25 @@ export function Backend({
 
   useEffect(() => {
     active.current = true;
-    open(initialTab);
+    if (!readings && !initialRuntime && !initialSite) open(initialTab);
     return () => {
       active.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (initialRuntime)
+      setState({
+        database: "",
+        role: "",
+        url: "",
+        anon: "",
+        ...initialRuntime,
+      });
+  }, [initialRuntime]);
+  useEffect(() => {
+    if (initialSite) setSite(initialSite);
+  }, [initialSite]);
 
   function change(service: Service, action: string) {
     if (
@@ -322,6 +376,8 @@ export function Backend({
           }}
         />
       )}
+      {readings?.error && <p role="alert">{readings.error}</p>}
+      {readings && !rows && !readings.error && <p role="status">Loading…</p>}
       {busy && <p role="status">{busy}…</p>}
       {error && (
         <div className="actions">
@@ -333,7 +389,7 @@ export function Backend({
       )}
       {unavailable && (
         <Empty title={unavailable + " unavailable"}>
-          <Button onClick={() => go("overview", project)}>
+          <Button onClick={() => go("applications", project, "bindings")}>
             Manage services
           </Button>
         </Empty>
@@ -546,12 +602,20 @@ export function Backend({
           </Button>
         </form>
       )}
-      {rows && tab === "Activity" && (
+      {rows && (tab === "Activity" || tab === "Releases") && (
         <List
           rows={rows}
           search={(row) => [row.action, row.status, row.operation].join(" ")}
-          placeholder="Search operations"
-          empty="No operations"
+          placeholder={
+            tab === "Releases"
+              ? "Search deployment history"
+              : "Search operations"
+          }
+          empty={
+            tab === "Releases"
+              ? "No deployments in recent operations"
+              : "No operations"
+          }
         >
           {(row) => (
             <Line
@@ -569,7 +633,7 @@ export function Backend({
           )}
         </List>
       )}
-      {rows && tab !== "Activity" && (
+      {rows && tab !== "Activity" && tab !== "Releases" && (
         <Grid
           rows={rows}
           label={tab === "Tables" ? "Edit" : "Delete"}

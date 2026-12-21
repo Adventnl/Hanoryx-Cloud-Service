@@ -1,4 +1,9 @@
-export type Project = { id: string; name: string; created_at: number };
+export type Project = {
+  bridge?: boolean;
+  id: string;
+  name: string;
+  created_at: number;
+};
 export type ProjectPage = { projects: Project[]; next: string | null };
 export type Operation = {
   id: string;
@@ -20,15 +25,19 @@ export class ApiError extends Error {
 
 export async function request<T>(
   path: string,
-  options: RequestInit = {},
+  { retryRead, ...options }: RequestInit & { retryRead?: boolean } = {},
 ): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set("x-hanoryx-request", "1");
   if (options.body !== undefined)
     headers.set("content-type", "application/json");
-  const readOnly = !options.method || options.method === "GET";
+  const readOnly = retryRead || !options.method || options.method === "GET";
   let response: Response | undefined;
   for (let attempt = 0; attempt < (readOnly ? 3 : 1); attempt++) {
+    if (attempt) {
+      await new Promise((resolve) => setTimeout(resolve, attempt * 400));
+      if (options.signal?.aborted) break;
+    }
     response = await fetch(`/api/v1${path}`, { ...options, headers }).catch(
       () => undefined,
     );

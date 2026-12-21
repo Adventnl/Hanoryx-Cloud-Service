@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Publish a new dashboard through the standard release health check and rollback.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/transport.sh
+npm run build:server
+COPYFILE_DISABLE=1 tar --format=ustar -czf - server-dist deploy/ubuntu/{install.sh,release.sh,hanoryx-cloud.service} |
+  ssh "${ssh_args[@]}" "$target" '
+    set -eu
+    tmp=$(mktemp -d)
+    trap "rm -rf -- $tmp" EXIT
+    cd "$tmp"
+    tar xzf -
+    mkdir -p server/target/release
+    cp /opt/hanoryx-cloud/current/bin/hanoryx-cloud server/target/release/
+    # Preserve previously loaded clients’ lazy chunks across this deploy.
+    cp -r --update=none /opt/hanoryx-cloud/current/dashboard/assets/. server-dist/assets/
+    bash deploy/ubuntu/release.sh
+  '

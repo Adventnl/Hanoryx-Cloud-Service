@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 [[ $1 =~ ^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$ ]]
 dir=/opt/hanoryx-cloud/runtime
-install -m755 hosting.py bridge.py "$dir/"
+install -m755 hosting.py repository.py bridge.py "$dir/"
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 echo "hx-runtime ALL=(adventnl) NOPASSWD: $dir/bridge.py status, $dir/bridge.py check, $dir/bridge.py start, $dir/bridge.py restart, $dir/bridge.py stop" > "$tmp"

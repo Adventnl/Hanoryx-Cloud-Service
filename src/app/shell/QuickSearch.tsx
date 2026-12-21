@@ -4,19 +4,30 @@ import { List } from "../../components/List";
 import { Line } from "../../components/Panel";
 import { newProject } from "../../features/projects/projectSettings";
 import { go, route } from "../../state/navigation";
-import { db } from "../../state/workspace";
-import { pages } from "../navigation";
+import { db, demoMode } from "../../state/workspace";
+import { pages, liveLink } from "../navigation";
 
 export function command() {
   const { p } = route();
   const items = [
-    ...pages.map(([page, name, icon]) => ({
-      name,
-      icon,
-      hint: "Page",
-      action: () =>
-        go(page, ["host", "projects"].includes(page) ? undefined : p),
-    })),
+    ...pages
+      .filter(
+        ([k]) =>
+          demoMode ||
+          liveLink(
+            k,
+            !!p?.bridge || p?.workload === "stalwart" || p?.workload === "mail",
+            !!p?.bridge,
+            p?.workload === "worker",
+          ),
+      )
+      .map(([page, name, icon]) => ({
+        name,
+        icon,
+        hint: "Page",
+        action: () =>
+          go(page, ["host", "projects"].includes(page) ? undefined : p),
+      })),
     ...db.projects.map((x) => ({
       name: x.name,
       icon: Layers,

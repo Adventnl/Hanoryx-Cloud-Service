@@ -1,4 +1,3 @@
-import { Hosting } from "../live/Hosting";
 import { ArrowRight, Box, Plus, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../components/Button";
@@ -17,7 +16,6 @@ import { newProject } from "../features/projects/projectSettings";
 import { newApp } from "../features/runtime/applicationActions";
 import { ReleaseLine } from "../features/runtime/ReleaseLine";
 import { releases } from "../features/runtime/releases";
-import { ProjectBackend } from "../live/ProjectBackend";
 import { demoMode } from "../state/workspace";
 import { go, route } from "../state/navigation";
 
@@ -42,20 +40,21 @@ export function Overview() {
               aria-label="Project settings"
               onClick={() => go("settings", p)}
             />
-            {demoMode ? (
-              <Button icon={Plus} primary onClick={() => newApp(p)}>
-                New application
-              </Button>
-            ) : (
-              <Button icon={Plus} primary onClick={() => go("deployments", p)}>
-                Deploy site
-              </Button>
-            )}
+            <Button icon={Plus} primary onClick={() => newApp(p)}>
+              New application
+            </Button>
           </>
         ) : (
-          <Button icon={Plus} primary onClick={newProject}>
-            New project
-          </Button>
+          <>
+            {!demoMode && (
+              <Button onClick={() => go("applications")}>
+                Host an application
+              </Button>
+            )}
+            <Button icon={Plus} primary onClick={newProject}>
+              New project
+            </Button>
+          </>
         )}
       </Head>
       {p && (
@@ -81,11 +80,7 @@ export function Overview() {
       )}
       <div className="split">
         {p ? (
-          demoMode ? (
-            <Capabilities p={p} />
-          ) : (
-            <ProjectBackend view="Services" />
-          )
+          <Capabilities p={p} />
         ) : (
           <Panel
             title={
@@ -102,7 +97,6 @@ export function Overview() {
           </Panel>
         )}
         <div className="stack">
-          {!demoMode && p && <Hosting key={p.id} id={p.id} />}
           {demoMode && p && (
             <Panel title="Applications" action={all("applications")}>
               {p.apps.map((a) => (
@@ -140,8 +134,8 @@ export function Overview() {
           ) : (
             <Panel title="Deployments">
               <Line
-                title="Manage private sites"
-                onClick={() => go("deployments", p)}
+                title="Choose a workload or import from GitHub"
+                onClick={() => go("applications", p)}
               />
             </Panel>
           )}

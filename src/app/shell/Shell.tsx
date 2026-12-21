@@ -3,7 +3,7 @@ import { ProjectGlobe } from "../../animations/globe/ProjectGlobe";
 import { useShellControls } from "../../hooks/useShellControls";
 import { route } from "../../state/navigation";
 import { pages } from "../navigation";
-import { Page } from "../PageRouter";
+import { Page, hostingRoute } from "../PageRouter";
 import { Header } from "./Header";
 import { ProviderNotice } from "./ProviderNotice";
 import { command } from "./QuickSearch";
@@ -12,7 +12,13 @@ import { Sidebar } from "./Sidebar";
 export function Shell() {
   const controls = useShellControls(command);
   const { collapsed, mobile, closeMenu } = controls;
-  const { p, page, pid } = route();
+  const { p, page, pid, detail } = route();
+  const shared =
+    hostingRoute() &&
+    !(
+      page === "applications" &&
+      ["new", "edit", "github", "site"].includes(detail)
+    );
   const title = pages.find((x) => x[0] === page)?.[1] || "Overview";
   document.title = title + " · " + (p ? p.name + " · " : "") + "Hanoryx Cloud";
   return (
@@ -49,9 +55,9 @@ export function Shell() {
         <main data-route={page} id="main" tabIndex={-1}>
           <ProjectGlobe page={page} pid={pid} title={title} />
           <ProviderNotice />
-          <div className="scene">
+          <div className="scene" data-workload={shared || undefined}>
             <Suspense
-              key={location.hash}
+              key={shared ? "hosting/" + pid : location.hash}
               fallback={<div className="skeleton" />}
             >
               <Page />

@@ -1,0 +1,16 @@
+{
+  "hanoryx-north/athenaeum_core": {
+    "name": "Athenaeum Core",
+    "domain": "wiki.hanoryx.com",
+    "bind": 7466,
+    "readOnlyMcp": 7465,
+    "workflow": "build.yml",
+    "artifact": "athenaeum-core-linux-x86_64",
+    "binary": "athenaeum-core",
+    "assets": ["engine.cjs"],
+    "environment": {"ATHENAEUM_LLM_WIKI_ENGINE": "/app/engine.cjs"},
+    "arguments": ["--vault", "/data", "serve", "--public-origin", "https://wiki.hanoryx.com"],
+    "upstream": 7465,
+    "health": {"/api/session": 200, "/api/settings/analysis": 401}
+  }
+}

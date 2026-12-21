@@ -4,6 +4,7 @@ import { Head } from "../components/Head";
 import { Empty } from "../components/Panel";
 import { EventLog } from "../features/logs/EventLog";
 import { projectSettings } from "../features/projects/projectSettings";
+import { Hosting } from "../live/Hosting";
 import { ProjectBackend } from "../live/ProjectBackend";
 import { demoMode } from "../state/workspace";
 import { Applications } from "../pages/Applications";
@@ -46,6 +47,24 @@ const Secrets = lazy(() =>
   import("../pages/Secrets").then((m) => ({ default: m.Secrets })),
 );
 
+export function hostingRoute() {
+  const { p, page } = route();
+  return (
+    !demoMode &&
+    !!p &&
+    [
+      "overview",
+      "applications",
+      "deployments",
+      "networking",
+      "repository",
+      "logs",
+      "metrics",
+      "settings",
+    ].includes(page)
+  );
+}
+
 export function Page() {
   const { p, page, pid } = route();
   if (!p && pid !== "all")
@@ -54,28 +73,10 @@ export function Page() {
         <Button onClick={() => go()}>All projects</Button>
       </Empty>
     );
-  if (!demoMode && (page === "development" || page === "repository")) {
-    return (
-      <>
-        <Head
-          title={page === "development" ? "Codex sessions" : "Repositories"}
-        />
-        <Empty
-          title={
-            page === "development"
-              ? "No live session provider"
-              : "Git deployments unavailable"
-          }
-        >
-          {page === "repository" && (
-            <Button onClick={() => go("deployments", p)}>
-              Open Deployments
-            </Button>
-          )}
-        </Empty>
-      </>
-    );
-  }
+  if (p && hostingRoute()) return <Hosting key={p.id} p={p} />;
+  if (!demoMode && page === "development")
+    return <Empty title="No live session provider" />;
+  if (!demoMode && page === "repository") return <Applications />;
   if (p?.archived)
     return (
       <>

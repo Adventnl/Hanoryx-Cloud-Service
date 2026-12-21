@@ -4,6 +4,7 @@ export function Status({ value }: { value: string }) {
   const tone = [
     "Active",
     "Running",
+    "Listening",
     "Healthy",
     "Ready",
     "Completed",
@@ -22,6 +23,7 @@ export function Status({ value }: { value: string }) {
             "Awaiting approval",
             "Partially applied",
             "Needs attention",
+            "Setup required",
           ].includes(value)
         ? "amber"
         : "";

@@ -63,3 +63,19 @@ export const pages = [
   ["settings", "Settings", Settings] as const,
   ["host", "Server", Server] as const,
 ];
+
+export function liveLink(
+  key: string,
+  mail: boolean,
+  bridge: boolean,
+  worker: boolean,
+) {
+  if (key === "development") return false;
+  if (
+    mail &&
+    ["database", "auth", "storage", "rest", "files", "secrets"].includes(key)
+  )
+    return false;
+  if (bridge && ["applications", "repository"].includes(key)) return false;
+  return !(worker && key === "networking");
+}

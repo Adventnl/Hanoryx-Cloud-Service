@@ -53,11 +53,23 @@ pub enum Service {
     Storage,
 }
 #[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppConfig {
+    kind: String,
+    memory: u16,
+    repository: String,
+    mount: String,
+    ports: Vec<u16>,
+    secrets: Vec<String>,
+    expected: String,
+}
+#[derive(Deserialize, Serialize)]
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
     Activity,
     Hosting,
-    InstallApp { image: String, port: Option<u16> },
+    InspectRepo { repository: String, site: bool },
+    InstallApp { image: String, port: Option<u16>, config: Option<AppConfig> },
     CheckUpdate,
     ControlApp { command: String },
     Usage,
@@ -319,14 +331,32 @@ fn dispatch(id: Uuid, a: Action) -> Result<Value> {
     ) {
         return web::handle(id, a, &c);
     }
+    if let InspectRepo { repository, site } = &a {
+        if repository.len() > 160 {
+            return Err("Enter a public GitHub owner/repository");
+        }
+        let mut cmd = std::process::Command::new("timeout");
+        cmd.args(["-k", "2", "40", "/opt/hanoryx-cloud/runtime/repository.py", repository, if *site { "site" } else { "inspect" }]);
+        let raw = host::run(cmd, "").map_err(|_| "Cannot inspect this public repository. Check the URL or supply an image or files manually.")?;
+        return serde_json::from_str(&raw).map_err(|_| "Invalid repository response");
+    }
     if matches!(a, Hosting | InstallApp { .. } | CheckUpdate | ControlApp { .. }) {
         let mut cmd = std::process::Command::new("timeout");
         cmd.args(["-k", "3", "125", "/opt/hanoryx-cloud/runtime/hosting.py", &id.to_string()]);
         match &a {
             Hosting => { cmd.arg("status"); }
             CheckUpdate => { cmd.arg("check"); }
-            InstallApp { image, port } => {
+            InstallApp { image, port, config } => {
+                if image.len() > 350 || json!(config).to_string().len() > 4096 {
+                    return Err("Application configuration too large");
+                }
                 cmd.args(["install", image, &port.unwrap_or(0).to_string()]);
+                if let Some(plan) = config {
+                    cmd.arg(json!(plan).to_string());
+                    for key in &plan.secrets {
+                        cmd.env(format!("HX_BIND_{key}"), web::binding(id, key)?);
+                    }
+                }
             }
             ControlApp { command } if matches!(command.as_str(), "start" | "stop" | "restart") => {
                 cmd.arg(command);
@@ -334,6 +364,12 @@ fn dispatch(id: Uuid, a: Action) -> Result<Value> {
             _ => return Err("Unsupported app command"),
         }
         let out = cmd.output().map_err(|_| "Hosting unavailable")?;
+        if out.status.code() == Some(3) {
+            return Err("Deployment changed. Refresh before replacing it.");
+        }
+        if out.status.code() == Some(4) {
+            return Err("Image unavailable. Check the registry, tag and Linux amd64 support.");
+        }
         if !out.status.success() {
             return Err("Hosting operation failed. Refresh status before retrying.");
         }
@@ -357,7 +393,7 @@ fn dispatch(id: Uuid, a: Action) -> Result<Value> {
     };
     match a {
         Web | SetSecret { .. } | Deploy { .. } | Rollback | Unpublish => unreachable!(),
-        Hosting | InstallApp { .. } | CheckUpdate | ControlApp { .. } | Usage | Activity => return Err("Request history through the control plane"),
+        InspectRepo { .. } | Hosting | InstallApp { .. } | CheckUpdate | ControlApp { .. } | Usage | Activity => return Err("Request history through the control plane"),
         Status => (),
         Enable { service } => host::provision(&mut b, service, &c)?,
         Start { service } | Stop { service } | Restart { service } => {

@@ -225,7 +225,17 @@ async fn projects(
     Query(query): Query<Pagination>,
 ) -> Result<impl IntoResponse, Failure> {
     authorize(&app, &headers)?;
-    Ok(Json(app.store.list(query.after)?))
+    let mut page = json!(app.store.list(query.after)?);
+    if let Ok(binding) = std::fs::read_to_string("/etc/hanoryx-hosting")
+        && let Some(rows) = page["projects"].as_array_mut()
+    {
+        for row in rows {
+            if row["id"] == binding.trim() {
+                row["bridge"] = json!(true);
+            }
+        }
+    }
+    Ok(Json(page))
 }
 
 #[derive(Deserialize)]
@@ -371,6 +381,7 @@ async fn backend(
         action,
         Action::Usage
             | Action::Hosting
+            | Action::InspectRepo { .. }
             | Action::Web
             | Action::Status
             | Action::Users

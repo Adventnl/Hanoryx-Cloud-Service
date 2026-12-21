@@ -69,6 +69,15 @@ fn read_secret(id: Uuid, key: &str, version: u64) -> Result<String> {
         .map_err(|_| "Missing credential")?;
     credential(id, key, "decrypt", &enc)
 }
+pub(super) fn binding(id: Uuid, key: &str) -> Result<String> {
+    if key == "SITE_PASSWORD" || key.is_empty() || key.len() > 48 || !key.bytes().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == b'_') {
+        return Err("Invalid application secret name");
+    }
+    let site = load(id)?;
+    let version = site.secrets.get(key).ok_or("Save application secrets before deploying")?;
+    read_secret(id, key, *version)
+}
+
 fn response(id: Uuid, site: &Site) -> Value {
     json!({"active":site.active,"previous":site.previous,"updated":site.updated,"secrets":site.secrets,"url":format!("http://{id}.localhost:7483/"),"files":site.active.and_then(|rev|artifact(id,rev).ok()).map(|f|f.into_keys().collect::<Vec<_>>())})
 }

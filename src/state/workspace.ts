@@ -16,6 +16,7 @@ export function upsertProject(project: ApiProject) {
   const p = {
     ...workspace(project.name, parseInt(project.id.slice(0, 2), 16) % 6),
     id: project.id,
+    bridge: project.bridge,
     created,
     updated: created,
   };

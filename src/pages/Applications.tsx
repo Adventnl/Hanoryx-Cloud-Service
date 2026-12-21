@@ -1,4 +1,5 @@
-import { ProjectBackend } from "../live/ProjectBackend";
+import { newApplication } from "../features/projects/projectSettings";
+import { Logo } from "../features/projects/Logo";
 import { demoMode } from "../state/workspace";
 import { Box, Cloud, Plus } from "lucide-react";
 import { Button } from "../components/Button";
@@ -13,12 +14,36 @@ import { Inventory } from "../features/runtime/Inventory";
 import { go, route } from "../state/navigation";
 
 export function Applications() {
+  const { projects, page } = route();
   return demoMode ? (
     <DemoApplications />
   ) : (
     <>
-      <Head title="Applications" />
-      <ProjectBackend view="Site" />
+      <Head title={page === "repository" ? "Repositories" : "Applications"}>
+        <Button primary icon={Plus} onClick={newApplication}>
+          New application
+        </Button>
+      </Head>
+      <Panel title="Choose a project">
+        <List
+          rows={projects}
+          search={(p) => p.name}
+          placeholder="Search projects"
+          empty="Create your first application"
+        >
+          {(p) => (
+            <Line
+              key={p.id}
+              title={p.name}
+              icon={<Logo p={p} />}
+              sub={p.bridge ? "Proton Mail Bridge" : "Open project"}
+              onClick={() => go(page, p)}
+            >
+              {!p.bridge && <span className="dim">Manage</span>}
+            </Line>
+          )}
+        </List>
+      </Panel>
     </>
   );
 }

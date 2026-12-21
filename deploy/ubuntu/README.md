@@ -14,13 +14,13 @@ bash deploy/ubuntu/release.sh
 sudo bash deploy/ubuntu/install-backup.sh
 ```
 
-The system service hanoryx-cloud uses a dynamic UID. Its SQLite state is in /var/lib/hanoryx-cloud. Owner and runtime tokens are independent root-only files in /etc/hanoryx-cloud. Replace the owner token with 32 random bytes encoded as hex and restart hanoryx-cloud to invalidate all management logins. The user service hanoryx-runtime owns a private gateway and Podman containers. Its private state and the Podman environment include plaintext service credentials. Limit host and runtime account access. User-defined website credentials use systemd-creds --user. Only SITE_PASSWORD currently has a runtime consumer.
+The system service hanoryx-cloud uses a dynamic UID. Its SQLite state is in /var/lib/hanoryx-cloud. Owner and runtime tokens are independent root-only files in /etc/hanoryx-cloud. Replace the owner token with 32 random bytes encoded as hex and restart hanoryx-cloud to invalidate all management logins. The user service hanoryx-runtime owns a private gateway and Podman containers. Its private state and the Podman environment include plaintext service credentials. Limit host and runtime account access. User-defined website credentials use systemd-creds --user. SITE_PASSWORD protects private previews. The app wizard also accepts explicit references to other single-line project secrets for container environment variables.
 
 ## Console access
 
 Keep the dashboard and gateways on loopback. Use the Tailscale tunnel described in the [project guide](../../README.md). On the configured production host, enable the console tunnel with `sudo systemctl enable --now hanoryx-cloud-tunnel`. Verify `https://console.hanoryx.com/healthz` returns OK and unauthenticated requests to `/api/v1/projects` return 401. Keep mail and application ports private. Verify a fresh Tailscale SSH login before denying SSH on other interfaces.
 
-For this host, create the Proton Mail project once and run `sudo bash deploy/ubuntu/install-hosting.sh PROJECT_UUID` after the runtime install. The installer expects adventnl's existing task-set-proton-bridge user unit. It installs a fixed sudoers allowlist for the Bridge helper, configures the project binding and enables Podman's user restart service. Reinstall the helpers when updating them. Neither Bridge data nor new Podman app volumes are covered by the existing cluster backup.
+For this host, create the Proton Mail project once and run `sudo bash deploy/ubuntu/install-hosting.sh PROJECT_UUID` after the runtime install. The installer expects adventnl's existing task-set-proton-bridge user unit. It installs a fixed sudoers allowlist for the Bridge helper, configures the project binding and enables Podman's user restart service. Reinstall the helpers when updating them. The runtime expects hosting.py, repository.py and bridge.py in /opt/hanoryx-cloud/runtime. Repository inspection needs HTTPS to api.github.com and raw.githubusercontent.com and is subject to GitHub rate limits. Neither Bridge data nor new Podman app volumes are covered by the existing cluster backup.
 
 ## Recovery
 

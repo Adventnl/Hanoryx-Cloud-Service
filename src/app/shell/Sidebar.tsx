@@ -3,7 +3,7 @@ import { Brand } from "../../components/Brand";
 import { Button } from "../../components/Button";
 import type { Project } from "../../domain/types";
 import { db, demoMode } from "../../state/workspace";
-import { nav } from "../navigation";
+import { nav, liveLink } from "../navigation";
 
 export function Sidebar({
   p,
@@ -16,6 +16,8 @@ export function Sidebar({
   navigate: (page: string, project?: Project) => void;
   closeMenu: () => void;
 }) {
+  const bridge = !!p?.bridge;
+  const mail = bridge || p?.workload === "stalwart" || p?.workload === "mail";
   return (
     <aside>
       <div className="sideTop">
@@ -30,40 +32,46 @@ export function Sidebar({
         />
       </div>
       <nav>
-        {nav.map(([group, items]) => (
-          <div className="group" key={group}>
-            {group && <div className="groupName">{group}</div>}
-            {items.map(([key, name, Icon]) => (
-              <a
-                href={
-                  "#/" +
-                  (key === "projects" ? "all" : p?.id || "all") +
-                  "/" +
-                  key
-                }
-                key={key}
-                aria-current={
-                  page === key || (page === "rest" && key === "database")
-                    ? "page"
-                    : undefined
-                }
-                onClick={closeMenu}
-              >
-                <Icon />
-                {name}
-                {key === "projects" && (
-                  <span className="navCount">
-                    {db.projects.filter((x) => !x.archived).length}
-                  </span>
-                )}
-                {key === "operations" &&
-                  db.jobs.some((j) => j.status === "Running") && (
-                    <i className="busy" />
+        {nav.map(([group, all]) => {
+          const items = all.filter(
+            ([k]) =>
+              demoMode || liveLink(k, mail, bridge, p?.workload === "worker"),
+          );
+          return items.length ? (
+            <div className="group" key={group}>
+              {group && <div className="groupName">{group}</div>}
+              {items.map(([key, name, Icon]) => (
+                <a
+                  href={
+                    "#/" +
+                    (key === "projects" ? "all" : p?.id || "all") +
+                    "/" +
+                    key
+                  }
+                  key={key}
+                  aria-current={
+                    page === key || (page === "rest" && key === "database")
+                      ? "page"
+                      : undefined
+                  }
+                  onClick={closeMenu}
+                >
+                  <Icon />
+                  {!demoMode && key === "logs" ? "Observability" : name}
+                  {key === "projects" && (
+                    <span className="navCount">
+                      {db.projects.filter((x) => !x.archived).length}
+                    </span>
                   )}
-              </a>
-            ))}
-          </div>
-        ))}
+                  {key === "operations" &&
+                    db.jobs.some((j) => j.status === "Running") && (
+                      <i className="busy" />
+                    )}
+                </a>
+              ))}
+            </div>
+          ) : null;
+        })}
       </nav>
       <div className="sideBottom">
         <button

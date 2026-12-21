@@ -23,9 +23,15 @@ function validate(name: string, p?: Project) {
 }
 
 export function newProject() {
+  openProjectDialog(false);
+}
+export function newApplication() {
+  openProjectDialog(true);
+}
+function openProjectDialog(host: boolean) {
   let pending: { name: string; key: string } | undefined;
   show({
-    title: "New project",
+    title: host ? "New application" : "New project",
     fields: [
       { label: "Project name", placeholder: "My project" },
       ...(demoMode
@@ -33,9 +39,13 @@ export function newProject() {
         : []),
     ],
     body: (
-      <p>Start with an empty workspace. Add services when you need them.</p>
+      <p>
+        {host
+          ? "Create a project, then choose a workload and review its requirements."
+          : "Start with an empty workspace. Add services when you need them."}
+      </p>
     ),
-    submit: "Create project",
+    submit: host ? "Create and configure" : "Create project",
     run: (v) => {
       const name = v["Project name"].trim();
       if (!demoMode) {
@@ -48,7 +58,11 @@ export function newProject() {
           body: JSON.stringify({ name }),
         })
           .then(({ project }) => {
-            go("overview", upsertProject(project));
+            go(
+              host ? "applications" : "overview",
+              upsertProject(project),
+              host ? "new" : "",
+            );
           })
           .catch((error: unknown) => {
             expireSession(error);

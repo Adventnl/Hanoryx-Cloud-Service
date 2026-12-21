@@ -372,6 +372,7 @@ pub fn resume() {
 
 pub fn usage(id: Uuid) -> Result<Value> {
     let project = format!("hx-p{}-", id.simple());
+    let app = format!("hx-app-{id}");
     let raw = run(
         pod(&[
             "stats",
@@ -386,6 +387,7 @@ pub fn usage(id: Uuid) -> Result<Value> {
         let columns: Vec<_> = line.split('|').collect();
         if let [name, cpu, memory, tasks] = columns.as_slice() {
             let service = match *name {
+                n if n == app => "Application",
                 "hx-db" => "Shared PostgreSQL",
                 "hx-meta" => "Shared metadata",
                 n => match n.strip_prefix(&project) {
