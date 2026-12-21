@@ -6,16 +6,21 @@
     pointer-events: none;
     z-index: -1;
     background:
-      radial-gradient(ellipse 32% 46% at 75% 35%, #2155bc38, transparent),
-      radial-gradient(ellipse 40% 26% at 36% 48%, #00cfdf19, transparent);
+      radial-gradient(ellipse 32% 46% at 75% 35%, color-mix(in srgb, var(--accent) 7%, transparent), transparent),
+      radial-gradient(ellipse 40% 26% at 36% 48%, color-mix(in srgb, var(--accent) 3%, transparent), transparent);
     animation: drift 16s ease-in-out infinite alternate;
   }
   .projectMap {
     animation: field 12s linear infinite;
   }
   .node:after {
-    background: linear-gradient(90deg, #236b8990 35%, #86faff, #236b8990 65%) 0
-      0/240% 100%;
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--accent) 38%, transparent) 35%,
+        var(--accent),
+        color-mix(in srgb, var(--accent) 38%, transparent) 65%
+      )
+      0 0/240% 100%;
     animation: stream 2.8s linear infinite;
   }
   .rightNode:after {
@@ -74,7 +79,7 @@
 }
 @keyframes beacon {
   to {
-    box-shadow: 0 0 10px currentColor;
+    opacity: 0.65;
     scale: 0.8;
   }
 }

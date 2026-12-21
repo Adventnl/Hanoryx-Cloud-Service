@@ -16,7 +16,7 @@ export function LoginArt() {
               "H375L800 " +
               (-15 + i * 8)
             }
-            stroke="white"
+            stroke="currentColor"
             strokeOpacity={0.2 + i * 0.011}
             strokeWidth={1 + i * 0.044}
             fill="none"

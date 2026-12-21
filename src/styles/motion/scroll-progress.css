@@ -1,6 +1,3 @@
-header {
-  background: #081725f7;
-}
 header:after {
   content: "";
   position: absolute;

@@ -1,19 +1,35 @@
 :root {
-  font-family: "Space Grotesk Variable", sans-serif;
+  --accent: #c20305;
+  --accent-shade: #8e0305;
+  --accent-highlight: #f36f71;
+  --accent-text: var(--accent-shade);
+  --on-accent: #fff;
+  --trace: var(--accent);
+  --cream: #fffbf5;
+  --surface: #fff;
+  --paper: var(--cream);
+  --ink: #262626;
+  --soft: #414040;
+  --dim: #6a6967;
+  --muted: #727272;
+  --line: #f0f0f0;
+  --faint: #f8f8f7;
+  --blush: #fff0f0;
+  --green: #08644e;
+  --danger: #b52932;
+  --warning: #865000;
+  --warning-surface: #fff5e0;
+  --compute: #0a95ff;
+  --storage: #ee0ddb;
+  --ai: #00bd7d;
+  --sase: #0d9488;
+  --sans: "STK Bureau Sans", "DM Sans Variable", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+  font-family: var(--sans);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  --ink: #e3f5ff;
-  --soft: #bed3e2;
-  --dim: #93b0c6;
-  --line: #213e51;
-  --faint: #102536;
-  --surface: #0b1c2b;
-  color-scheme: dark;
-  --paper: #060e19;
-  --accent: #68ebff;
-  --trace: #35e5ff;
-  --blush: #103547;
-  --green: #61efc2;
+  accent-color: var(--accent);
+  color-scheme: light;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   color: var(--ink);
   font-size: 14px;
@@ -28,8 +44,8 @@ body {
   background: var(--paper);
 }
 ::selection {
-  background: var(--accent);
-  color: var(--paper);
+  background: var(--accent-shade);
+  color: var(--on-accent);
 }
 button,
 a,
@@ -66,7 +82,7 @@ button:disabled {
   cursor: not-allowed;
 }
 :focus-visible {
-  outline: 2px solid #68ebff;
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 button svg,
@@ -95,17 +111,17 @@ h1,
 h2,
 strong,
 b {
-  font-weight: 600;
+  font-weight: 500;
 }
 h1 {
-  font-size: 28px;
+  font-size: clamp(32px, 3.4vw, 48px);
   letter-spacing: -0.04em;
   line-height: 1.22;
   overflow-wrap: anywhere;
-  font-weight: 630;
+  font-weight: 500;
 }
 h2 {
-  font-size: 16px;
+  font-size: 18px;
   letter-spacing: -0.025em;
   display: flex;
   align-items: center;
@@ -126,7 +142,7 @@ code,
 pre,
 .editor,
 .log {
-  font-family: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+  font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0;
 }
@@ -136,7 +152,7 @@ pre,
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.9;
-  background: #0a1623;
+  background: var(--faint);
   color: var(--ink);
 }
 hr {
@@ -166,10 +182,10 @@ hr {
 }
 .red,
 [role="alert"] {
-  color: #ff8894;
+  color: var(--danger);
 }
 .amber {
-  color: #ffc17a;
+  color: var(--warning);
 }
 .inline,
 .actions,

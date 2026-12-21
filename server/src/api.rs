@@ -370,6 +370,7 @@ async fn backend(
     let job = if matches!(
         action,
         Action::Usage
+            | Action::Hosting
             | Action::Web
             | Action::Status
             | Action::Users
@@ -392,7 +393,7 @@ async fn backend(
         let kind = format!(
             "{} {}",
             value["action"].as_str().unwrap(),
-            value["service"].as_str().unwrap_or("")
+            value["service"].as_str().or_else(|| value["command"].as_str()).unwrap_or("")
         )
         .trim()
         .to_owned();

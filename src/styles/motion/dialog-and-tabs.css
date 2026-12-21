@@ -1,28 +1,32 @@
 @keyframes unfold {
   from {
-    clip-path: inset(0 0 65% round 14px);
+    clip-path: inset(0 0 65% round 4px);
     transform: scale(0.9) translateY(-8px);
   }
   to {
-    clip-path: inset(0 round 14px);
+    clip-path: inset(0 round 4px);
     transform: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .tabs {
     position: relative;
+    isolation: isolate;
   }
   .tabs button[aria-pressed="true"] {
+    background: transparent;
     border-color: transparent;
   }
   .tabs::after {
     content: "";
     position: absolute;
-    bottom: 0;
+    top: 4px;
+    z-index: -1;
+    border-radius: 9999px;
     left: 0;
     width: var(--length);
     translate: var(--start) 0;
-    height: 2px;
+    height: calc(100% - 8px);
     background: var(--accent);
     transition:
       translate 0.34s var(--ease),

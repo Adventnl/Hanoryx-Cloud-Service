@@ -14,7 +14,7 @@
 }
 .studio > .panel:first-child > button[aria-pressed="true"] {
   background: var(--blush);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .scroll {
   overflow: auto;
@@ -29,12 +29,12 @@ table {
 td,
 th {
   padding: 10px 14px;
-  border-bottom: 1px solid #193346;
+  border-bottom: 1px solid var(--line);
   text-align: left;
 }
 th {
   background: var(--faint);
-  font-weight: 550;
+  font-weight: 500;
 }
 th small {
   display: inline;
@@ -47,8 +47,8 @@ td button:not(.btn) {
 }
 textarea.editor {
   height: 240px;
-  background: #0a1623;
-  color: #ebefff;
+  background: var(--faint);
+  color: var(--ink);
   border: none;
   border-radius: 0;
   font-size: 14px;
@@ -63,7 +63,7 @@ dl div {
   grid-template-columns: minmax(95px, 36%) 1fr;
   gap: 10px;
   padding: 11px 0;
-  font-size: 13.5px;
+  font-size: 14px;
   overflow-wrap: anywhere;
   align-items: center;
 }
@@ -72,7 +72,7 @@ dt {
 }
 dd {
   min-width: 0;
-  font-weight: 485;
+  font-weight: 400;
 }
 dd .btn {
   display: inline-flex;
@@ -90,7 +90,7 @@ progress {
   height: 7px;
   width: 100%;
   appearance: none;
-  accent-color: var(--accent);
+  accent-color: var(--accent-text);
 }
 progress::-webkit-progress-bar {
   background: var(--faint);

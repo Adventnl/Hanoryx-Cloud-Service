@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 export default defineConfig(({ mode }) => {
   const proxy = {
     "/api/v1": {
-      target: process.env.HANORYX_API_ORIGIN || "https://console.hanoryx.com",
+      target: process.env.HANORYX_API_ORIGIN || "http://127.0.0.1:7480",
       changeOrigin: true,
     },
   };

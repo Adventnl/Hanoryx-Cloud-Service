@@ -45,7 +45,7 @@ export function Filaments() {
               key={i}
               d={d}
               fill="none"
-              stroke={i < 0 ? "#809fff" : "#61efff"}
+              stroke={i < 0 ? "var(--strand, var(--accent-highlight))" : "var(--strand, var(--accent))"}
               strokeWidth={i % 4 ? 0.7 : 1.35}
               style={{ animationDelay: i * 0.18 + "s" }}
             />

@@ -2,22 +2,19 @@
   justify-content: center;
   gap: 7px;
   background: var(--surface);
-  border: none;
-  box-shadow:
-    0 1px 2px #1017270a,
-    inset 0 -1px 1px #10182804;
-  border-radius: 8px;
-  min-height: 35px;
-  padding: 6px 13px;
-  font-weight: 515;
-  font-size: 13.5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-weight: 500;
+  font-size: 14px;
   white-space: nowrap;
   line-height: 1.4;
 }
 .btn:hover:not(:disabled),
 .range:hover {
   background: var(--faint);
-  border-color: #49738a;
+  border-color: var(--muted);
 }
 .btn.icon {
   width: 34px;
@@ -33,37 +30,36 @@
 }
 .btn.ghost:hover:not(:disabled) {
   border-color: transparent;
-  background: #102536;
+  background: var(--faint);
   color: var(--ink);
 }
 .btn.danger {
-  color: #ff8894;
+  color: var(--danger);
 }
 .btn.primary {
   background: var(--accent);
   border-color: transparent;
-  color: var(--paper);
-  font-weight: 650;
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - 8px),
-    calc(100% - 8px) 100%,
-    0 100%
-  );
+  color: var(--on-accent);
+  border-radius: 9999px;
 }
 .btn.primary:hover:not(:disabled) {
-  background: #aeffff;
-  box-shadow: 0 4px 22px #35e5ff38;
+  background: var(--accent-shade);
+}
+.btn.primary.danger {
+  background: var(--danger);
+  color: var(--cream);
+}
+.btn.primary.danger:hover:not(:disabled) {
+  background: #962129;
 }
 .link {
-  font-weight: 510;
+  font-weight: 500;
   gap: 5px;
   color: var(--soft);
   font-size: 13px;
 }
 .link:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .link svg {
   transition: transform 0.2s var(--ease);

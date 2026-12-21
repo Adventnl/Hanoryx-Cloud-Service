@@ -11,7 +11,7 @@
 }
 .range b {
   display: none;
-  font-weight: 510;
+  font-weight: 500;
 }
 @media (max-width: 680px) {
   .range b {

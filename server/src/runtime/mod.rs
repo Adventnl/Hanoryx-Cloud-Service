@@ -56,6 +56,10 @@ pub enum Service {
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
     Activity,
+    Hosting,
+    InstallApp { image: String, port: Option<u16> },
+    CheckUpdate,
+    ControlApp { command: String },
     Usage,
     Web,
     SetSecret { name: String, value: String },
@@ -315,6 +319,26 @@ fn dispatch(id: Uuid, a: Action) -> Result<Value> {
     ) {
         return web::handle(id, a, &c);
     }
+    if matches!(a, Hosting | InstallApp { .. } | CheckUpdate | ControlApp { .. }) {
+        let mut cmd = std::process::Command::new("timeout");
+        cmd.args(["-k", "3", "125", "/opt/hanoryx-cloud/runtime/hosting.py", &id.to_string()]);
+        match &a {
+            Hosting => { cmd.arg("status"); }
+            CheckUpdate => { cmd.arg("check"); }
+            InstallApp { image, port } => {
+                cmd.args(["install", image, &port.unwrap_or(0).to_string()]);
+            }
+            ControlApp { command } if matches!(command.as_str(), "start" | "stop" | "restart") => {
+                cmd.arg(command);
+            }
+            _ => return Err("Unsupported app command"),
+        }
+        let out = cmd.output().map_err(|_| "Hosting unavailable")?;
+        if !out.status.success() {
+            return Err("Hosting operation failed. Refresh status before retrying.");
+        }
+        return serde_json::from_slice(&out.stdout).map_err(|_| "Invalid hosting response");
+    }
     if matches!(a, Usage) {
         return host::usage(id);
     }
@@ -333,7 +357,7 @@ fn dispatch(id: Uuid, a: Action) -> Result<Value> {
     };
     match a {
         Web | SetSecret { .. } | Deploy { .. } | Rollback | Unpublish => unreachable!(),
-        Usage | Activity => return Err("Request history through the control plane"),
+        Hosting | InstallApp { .. } | CheckUpdate | ControlApp { .. } | Usage | Activity => return Err("Request history through the control plane"),
         Status => (),
         Enable { service } => host::provision(&mut b, service, &c)?,
         Start { service } | Stop { service } | Restart { service } => {

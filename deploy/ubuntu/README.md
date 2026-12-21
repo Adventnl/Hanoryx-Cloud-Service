@@ -18,15 +18,9 @@ The system service hanoryx-cloud uses a dynamic UID. Its SQLite state is in /var
 
 ## Console access
 
-Push console changes to Git, deploy the pushed revision to Hanoryx, and verify the browser flow at https://console.hanoryx.com/. The Worker reaches the loopback management service through Cloudflare Workers VPC. The owner session or bearer token is required for management API requests.
+Keep the dashboard and gateways on loopback. Use the Tailscale tunnel described in the [project guide](../../README.md). On the configured production host, enable the console tunnel with `sudo systemctl enable --now hanoryx-cloud-tunnel`. Verify `https://console.hanoryx.com/healthz` returns OK and unauthenticated requests to `/api/v1/projects` return 401. Keep mail and application ports private. Verify a fresh Tailscale SSH login before denying SSH on other interfaces.
 
-Deploy Worker changes from the repository root and verify that unauthenticated management requests return HTTP 401.
-
-```sh
-npx wrangler deploy --config deploy/cloudflare/wrangler.jsonc
-curl --fail https://console.hanoryx.com/healthz
-curl -sS -o /dev/null -w '%{http_code}\n' https://console.hanoryx.com/api/v1/projects
-```
+For this host, create the Proton Mail project once and run `sudo bash deploy/ubuntu/install-hosting.sh PROJECT_UUID` after the runtime install. The installer expects adventnl's existing task-set-proton-bridge user unit. It installs a fixed sudoers allowlist for the Bridge helper, configures the project binding and enables Podman's user restart service. Reinstall the helpers when updating them. Neither Bridge data nor new Podman app volumes are covered by the existing cluster backup.
 
 ## Recovery
 

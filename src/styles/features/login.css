@@ -4,18 +4,22 @@
   grid-template-columns: 45% 55%;
 }
 .loginArt {
-  background: #c00812;
+  background: var(--accent);
   position: relative;
   overflow: hidden;
-  color: white;
+  color: var(--cream);
   padding: 40px;
 }
+.loginArt .brand,
 .loginArt .brand span {
-  color: white;
+  color: var(--on-accent);
+  position: relative;
+  z-index: 1;
 }
 .loginArt img {
   width: 40px;
   height: 40px;
+  box-shadow: 0 0 0 1px var(--on-accent);
 }
 .loginArt svg {
   width: 100%;
@@ -24,6 +28,7 @@
   inset: 0;
 }
 .loginMain {
+  background: var(--surface);
   display: grid;
   place-items: center;
 }
@@ -35,10 +40,26 @@
   display: none;
 }
 .loginMain h1 {
-  margin-bottom: 9px;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  margin-bottom: 16px;
 }
 .loginMain button {
   justify-content: center;
   text-align: center;
-  min-height: 36px;
+  min-height: 40px;
+  box-shadow: 0 0 0 1px var(--on-accent);
+}
+
+.loginMain .btn.primary {
+  min-height: 46px;
+  font-size: 16px;
+}
+.loginMain input:not([hidden]) {
+  background: var(--cream);
+  font-size: 16px;
+  min-height: 46px;
+}
+.loginMain .link {
+  color: var(--accent-text);
 }

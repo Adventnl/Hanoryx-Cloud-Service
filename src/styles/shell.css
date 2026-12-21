@@ -6,7 +6,7 @@ aside {
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--side);
-  background: #0a1826;
+  background: var(--surface);
   border-right: 1px solid var(--line);
   z-index: 6;
   display: flex;
@@ -22,7 +22,7 @@ aside {
 }
 .brand {
   font-size: 20px;
-  font-weight: 680;
+  font-weight: 500;
   letter-spacing: -0.045em;
   gap: 5px;
   white-space: nowrap;
@@ -34,14 +34,14 @@ aside {
   margin-right: 5px;
 }
 .brand span {
-  font-weight: 475;
-  color: #b0c7da;
+  font-weight: 400;
+  color: var(--dim);
 }
 nav {
   flex: 1;
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: #49738a transparent;
+  scrollbar-color: var(--muted) transparent;
   padding: 20px 14px 8px;
 }
 .group {
@@ -53,7 +53,7 @@ nav {
 }
 .groupName {
   font-size: 12px;
-  font-weight: 525;
+  font-weight: 500;
   color: var(--dim);
   margin: 0 11px 6px;
   letter-spacing: 0.005em;
@@ -61,11 +61,11 @@ nav {
 .group a,
 .sideBottom button {
   font-size: 14px;
-  color: #b0c7da;
-  font-weight: 480;
+  color: var(--dim);
+  font-weight: 400;
   gap: 11px;
   padding: 0 11px;
-  height: 37px;
+  height: 40px;
   border-radius: 8px;
 }
 .group a svg,
@@ -73,7 +73,7 @@ nav {
 .host > span svg {
   width: 17.5px;
   height: 17.5px;
-  color: #b0c7da;
+  color: var(--dim);
 }
 .group a:hover,
 .sideBottom button:hover,
@@ -81,15 +81,15 @@ nav {
 .selector:hover,
 .bell:hover,
 .studio > .panel:first-child button:hover {
-  background: #102536;
+  background: var(--faint);
   color: var(--ink);
 }
 .group [aria-current],
 .sideBottom [aria-current],
 .group [aria-current]:hover {
-  background: #103547;
-  color: #68ebff;
-  font-weight: 570;
+  background: var(--blush);
+  color: var(--accent-text);
+  font-weight: 500;
 }
 .group [aria-current] svg,
 .sideBottom [aria-current] svg {
@@ -99,8 +99,8 @@ nav {
 .navCount,
 .count {
   font-size: 12px;
-  background: #102536;
-  color: #b0c7da;
+  background: var(--faint);
+  color: var(--dim);
   min-width: 21px;
   height: 20px;
   padding: 0 6px;
@@ -108,7 +108,7 @@ nav {
   place-items: center;
   border-radius: 6px;
   margin-left: auto;
-  font-weight: 530;
+  font-weight: 500;
   letter-spacing: 0;
 }
 .sideBottom {
@@ -123,7 +123,7 @@ nav {
   padding: 16px 6px 2px;
   gap: 10px;
   font-size: 13px;
-  font-weight: 580;
+  font-weight: 500;
 }
 .host > span:first-child {
   width: 34px;
@@ -136,7 +136,7 @@ nav {
 }
 .host small {
   font-size: 12px;
-  font-weight: 430;
+  font-weight: 400;
   gap: 6px;
 }
 .host i,
@@ -146,18 +146,18 @@ nav {
   height: 7px;
   border-radius: 50%;
   display: inline-block;
-  background: #a1a6b0;
+  background: var(--muted);
 }
 .host i,
 .green i {
-  background: #14b67a;
+  background: var(--ai);
 }
 .red i,
 .busy {
-  background: #dc323b;
+  background: #ed1641;
 }
 .amber i {
-  background: #e59521;
+  background: var(--warning);
 }
 .busy {
   margin-left: auto;
@@ -189,9 +189,9 @@ header > .btn svg {
 .selector {
   padding: 6px 7px;
   gap: 8px;
-  font-size: 13.5px;
-  font-weight: 530;
-  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
   margin: 0 -6px;
 }
 .selector span {
@@ -201,7 +201,7 @@ header > .btn svg {
   white-space: nowrap;
 }
 .selector svg:not(.projectLogo) {
-  color: #b0c7da;
+  color: var(--dim);
 }
 .selector .projectLogo,
 .popup .projectLogo {
@@ -210,12 +210,12 @@ header > .btn svg {
   border-radius: 5px;
 }
 .crumb {
-  color: #c7c9cf;
+  color: var(--muted);
   font-size: 17px;
 }
 .crumbTitle {
-  font-size: 13.5px;
-  color: #b0c7da;
+  font-size: 14px;
+  color: var(--dim);
 }
 .globalSearch {
   padding: 0 8px 0 11px;
@@ -223,13 +223,13 @@ header > .btn svg {
   width: clamp(190px, 18vw, 315px);
   gap: 9px;
   color: var(--dim);
-  background: #0a1826;
+  background: var(--faint);
   border: 1px solid var(--line);
   font-size: 13px;
   border-radius: 8px;
 }
 .globalSearch:hover {
-  border-color: #49738a;
+  border-color: var(--muted);
 }
 kbd {
   margin-left: auto;
@@ -250,11 +250,11 @@ kbd {
   place-items: center;
   border-radius: 50%;
   position: relative;
-  color: #b0c7da;
+  color: var(--dim);
 }
 .bell i {
   position: absolute;
-  background: #ff6678;
+  background: var(--accent);
   right: 5px;
   top: 4px;
   border-radius: 50%;
@@ -264,13 +264,13 @@ kbd {
 }
 .avatar {
   color: white;
-  background: #272930;
+  background: var(--ink);
   font-size: 12px;
-  font-weight: 580;
+  font-weight: 500;
   letter-spacing: -0.02em;
 }
 .avatar:hover {
-  box-shadow: 0 0 0 3px #213e51;
+  box-shadow: 0 0 0 3px var(--line);
 }
 .anchor {
   position: relative;
@@ -284,11 +284,11 @@ kbd {
   width: 236px;
   max-height: 70vh;
   overflow: auto;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 5px;
   box-shadow:
-    0 6px 30px #1018271c,
-    0 0 0 1px #131d3014;
+    0 6px 30px #0001,
+    0 0 0 1px #0001;
   animation: unfold 0.32s var(--ease);
 }
 .popup.left {
@@ -299,10 +299,10 @@ kbd {
   display: flex;
   width: 100%;
   gap: 10px;
-  font-size: 13.5px;
+  font-size: 14px;
   align-items: center;
   padding: 9px 10px;
-  border-radius: 7px;
+  border-radius: 6px;
   overflow-wrap: anywhere;
 }
 .popup button > svg {
@@ -321,12 +321,13 @@ kbd {
   overflow-wrap: anywhere;
 }
 main {
-  padding: 20px clamp(20px, 2.2vw, 44px) 44px;
+  --gutter: 32px;
+  padding: 24px var(--gutter) 48px;
   display: flex;
   flex-direction: column;
   max-width: 1620px;
   margin: auto;
-  gap: 18px;
+  gap: 24px;
   outline: none !important;
   position: relative;
   isolation: isolate;

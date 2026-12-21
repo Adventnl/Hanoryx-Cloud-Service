@@ -22,7 +22,13 @@ export function createGlobe(canvas: HTMLCanvasElement) {
   const camera = new T.PerspectiveCamera(40, 1, 0.02, 30);
   const world = new T.Group();
   scene.add(world);
-  const sphere = new T.Mesh(new T.SphereGeometry(radius, 224, 144), liquid());
+  const theme = getComputedStyle(canvas);
+  const accent = new T.Color(theme.getPropertyValue("--accent").trim());
+  const shade = new T.Color(theme.getPropertyValue("--accent-shade").trim());
+  const sphere = new T.Mesh(
+    new T.SphereGeometry(radius, 224, 144),
+    liquid(accent, shade),
+  );
   world.add(sphere);
 
   const orbits = new T.Group();
@@ -37,7 +43,7 @@ export function createGlobe(canvas: HTMLCanvasElement) {
     );
     const line = new T.LineLoop(
       new T.BufferGeometry().setFromPoints(points),
-      new T.LineBasicMaterial({ color: 0x65ddff, transparent: true, opacity }),
+      new T.LineBasicMaterial({ color: accent, transparent: true, opacity }),
     );
     line.rotation.set(tilt, 0, tilt * 0.6);
     tracks.push({ material: line.material, opacity });
@@ -49,14 +55,14 @@ export function createGlobe(canvas: HTMLCanvasElement) {
   world.add(dots);
   const dotGeometry = new T.SphereGeometry(0.021, 32, 20);
   const dotMaterial = new T.MeshBasicMaterial({
-    color: 0xffce87,
+    color: 0x262626,
     transparent: true,
   });
   const pinMeshes = new Map<string, T.Mesh>();
   const marker = new T.Group();
   const markerDot = new T.Mesh(
     dotGeometry,
-    new T.MeshBasicMaterial({ color: 0xffd5a0, depthTest: true }),
+    new T.MeshBasicMaterial({ color: 0x262626, depthTest: true }),
   );
   marker.add(markerDot);
   const rings = [0.048, 0.089, 0.135].map((size, i) => {
@@ -70,7 +76,7 @@ export function createGlobe(canvas: HTMLCanvasElement) {
         Math.PI * (i === 1 ? 1.52 : 2),
       ),
       new T.MeshBasicMaterial({
-        color: i ? 0x55e5ff : 0xffbf7a,
+        color: i ? 0xfffbf5 : 0x262626,
         side: T.DoubleSide,
         transparent: true,
         depthWrite: false,

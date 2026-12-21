@@ -11,8 +11,8 @@
 }
 .skeleton {
   height: 280px;
-  border-radius: 14px;
-  background: #102536;
+  border-radius: 8px;
+  background: var(--faint);
 }
 .spin {
   animation: spin 1.4s linear infinite;
@@ -41,6 +41,6 @@
 @keyframes dialog {
   from {
     transform: translateY(24px) scale(0.93);
-    clip-path: inset(0 8% 28% round 24px);
+    clip-path: inset(0 8% 28% round 8px);
   }
 }

@@ -14,10 +14,10 @@
   width: auto;
   min-height: 12rem;
   resize: vertical;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
 }
 .live-backend .btn[aria-pressed="true"] {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--blush);
 }
 .live-backend .live-tabs {
@@ -32,7 +32,7 @@
 .live-scroll table {
   border-collapse: collapse;
   width: 100%;
-  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
   text-align: left;
 }
 .live-scroll :is(th, td) {
@@ -47,3 +47,9 @@
   background: var(--paper);
   color: var(--soft);
 }
+.hosting { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.hosting .grow, .hosting small { overflow-wrap: anywhere; white-space: normal; }
+.hosting .form, .hosting label { display: grid; gap: 8px; }
+.hosting .form { margin-top: 14px; }
+.hosting summary { cursor: pointer; }
+.hosting .actions { flex-wrap: wrap; }

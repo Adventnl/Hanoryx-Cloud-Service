@@ -8,15 +8,19 @@
   min-height: 38px;
 }
 .head > .actions > .btn {
-  height: 37px;
+  min-height: 40px;
 }
 .panel {
   min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
   overflow: clip;
 }
 .panelHead {
-  padding: 8px 14px;
-  min-height: 46px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  min-height: 56px;
 }
 .split {
   display: grid;
@@ -34,18 +38,18 @@
   width: 100%;
   gap: 13px;
   min-height: 70px;
-  padding: 13px 21px;
-  font-size: 13.5px;
+  padding: 12px 24px;
+  font-size: 14px;
   text-align: left;
 }
 .line + .line,
 .disk + .disk,
 .line + .tools,
 .tools + .line {
-  border-top: 1px solid #213e51;
+  border-top: 1px solid var(--line);
 }
 .line strong {
-  font-weight: 550;
+  font-weight: 500;
   font-size: 14px;
   line-height: 1.55;
 }
@@ -67,13 +71,13 @@
   overflow-wrap: anywhere;
 }
 .line > .muted:last-child {
-  color: #b0c7da;
+  color: var(--dim);
   transition: transform 0.2s;
 }
 .clickable:hover,
 .log:hover,
 tr:hover {
-  background: #0a1826;
+  background: var(--cream);
 }
 .clickable:hover > .muted:last-child {
   transform: translateX(2px);
@@ -87,24 +91,24 @@ tr:hover {
 .projectLogo {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
+  border-radius: 8px;
   flex: none;
 }
 .status {
   font-size: 12.5px;
-  font-weight: 475;
+  font-weight: 400;
   gap: 7px;
   white-space: nowrap;
-  color: #b0c7da;
+  color: var(--dim);
 }
 .status.green {
-  color: #61efc2;
+  color: var(--green);
 }
 .status.red {
-  color: #ff8894;
+  color: var(--danger);
 }
 .status.amber {
-  color: #ffc17a;
+  color: var(--warning);
 }
 .releaseState {
   border-radius: 50%;
@@ -116,17 +120,17 @@ tr:hover {
   margin-right: 1px;
 }
 .releaseState.ok {
-  background: #15ac75;
+  background: var(--sase);
 }
 .releaseState.ok svg {
   stroke-width: 3;
 }
 .releaseState.bad {
-  background: #103547;
-  color: #ff8894;
+  background: var(--blush);
+  color: var(--danger);
 }
 .releaseState.building {
-  color: #ffc17a;
+  color: var(--warning);
 }
 .commit {
   gap: 5px;
@@ -135,7 +139,7 @@ tr:hover {
   padding: 0 2px;
 }
 .commit code {
-  background: #102536;
+  background: var(--faint);
   padding: 1px 5px;
   border-radius: 4px;
   font-size: 11px;

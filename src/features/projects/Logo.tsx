@@ -30,19 +30,19 @@ const logos = [
 
 export function Logo({ p }: { p: Project }) {
   return p.logo === 3 ? (
-    <img className="projectLogo" src="/mark.webp" alt="" />
+    <img className="projectLogo" src="/assets/logo.png" alt="" />
   ) : (
     <svg
       className="projectLogo"
       style={{
         background: [
-          "#505967",
-          "#17181c",
-          "#7554ef",
-          "#c00",
-          "#2878ee",
-          "#f57622",
-          "#0c987b",
+          "var(--soft)",
+          "var(--ink)",
+          "var(--storage)",
+          "var(--accent)",
+          "var(--compute)",
+          "var(--accent)",
+          "var(--sase)",
         ][p.logo],
       }}
       viewBox="0 0 32 32"

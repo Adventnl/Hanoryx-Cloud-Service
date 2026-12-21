@@ -2,7 +2,7 @@
   position: relative;
   cursor: pointer;
   gap: 9px;
-  color: #b0c7da;
+  color: var(--dim);
 }
 .range select {
   inset: 0;
@@ -44,17 +44,17 @@
   transition: transform 0.24s var(--ease);
 }
 .metrics button:hover {
-  background: #102536;
+  background: var(--faint);
 }
 .metrics button[aria-pressed="true"] {
-  background: linear-gradient(0deg, #0c4058, transparent);
+  background: var(--cream);
 }
 .metrics button[aria-pressed="true"]:after {
   transform: scaleX(1);
 }
 .metrics button[aria-pressed="true"] > span,
 .metrics button[aria-pressed="true"] svg {
-  color: #68ebff;
+  color: var(--accent-text);
 }
 .metrics button > span,
 .metrics button > div,
@@ -64,9 +64,9 @@
 }
 .metrics button > span {
   gap: 8px;
-  color: #b0c7da;
-  font-weight: 490;
-  font-size: 13.5px;
+  color: var(--dim);
+  font-weight: 400;
+  font-size: 14px;
 }
 .metrics button > div {
   gap: 11px;
@@ -74,8 +74,8 @@
   flex-wrap: wrap;
 }
 .metrics b {
-  font-size: 27px;
-  font-weight: 590;
+  font-size: clamp(24px, 2.2vw, 36px);
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.04em;
 }
@@ -89,9 +89,9 @@
 .metrics small {
   gap: 2px;
   font-size: 12px;
-  font-weight: 510;
-  color: #61efc2;
-  background: #173a38;
+  font-weight: 500;
+  color: var(--green);
+  background: #e6f7ee;
   border-radius: 5px;
   padding: 1px 5px;
 }
@@ -101,8 +101,8 @@
   stroke-width: 2.2;
 }
 .metrics small.neutral {
-  color: #b0c7da;
-  background: #102536;
+  color: var(--dim);
+  background: var(--faint);
 }
 .plotWrap {
   display: grid;
@@ -151,7 +151,7 @@
   position: absolute;
   pointer-events: none;
   height: 100%;
-  border-left: 1px dashed #6b707f;
+  border-left: 1px dashed var(--dim);
   top: 0;
 }
 .cursor i {
@@ -159,7 +159,7 @@
   height: 11px;
   background: var(--trace);
   border: 2px solid white;
-  box-shadow: 0 1px 4px #43030930;
+  box-shadow: 0 1px 4px #0001;
   border-radius: 50%;
   position: absolute;
   translate: -55% 50%;
@@ -168,26 +168,26 @@
   position: absolute;
   top: 5%;
   width: 160px;
-  background: #0a1623;
+  background: var(--ink);
   color: white;
   padding: 12px;
-  border-radius: 9px;
-  box-shadow: 0 5px 16px #0b0c111c;
+  border-radius: 8px;
+  box-shadow: 0 5px 16px #0001;
 }
 .cursor span {
-  color: #d7d8de;
+  color: var(--cream);
   display: flex;
   justify-content: space-between;
   margin-top: 5px;
 }
 .cursor b {
   color: white;
-  font-weight: 520;
+  font-weight: 500;
 }
 .legend {
   justify-content: center;
   font-size: 12.5px;
-  color: #b0c7da;
+  color: var(--dim);
   gap: 8px;
   margin: 20px 0 21px;
 }
@@ -197,6 +197,6 @@
   border-radius: 2px;
 }
 .legend span + span {
-  border-top: 2px dashed #858e9e;
+  border-top: 2px dashed var(--muted);
   margin-left: 14px;
 }

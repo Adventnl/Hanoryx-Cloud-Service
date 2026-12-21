@@ -108,8 +108,8 @@ export function MetricPlot({
           <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
             <defs>
               <linearGradient id={uid} x2="0" y2="1">
-                <stop stopColor="#26eaff" stopOpacity=".22" />
-                <stop offset="1" stopColor="#087dff" stopOpacity=".018" />
+                <stop stopColor="var(--accent)" stopOpacity=".22" />
+                <stop offset="1" stopColor="var(--accent-highlight)" stopOpacity=".018" />
               </linearGradient>
             </defs>
             {[0, 50, 100, 150, 200].map((y) => (
@@ -128,7 +128,7 @@ export function MetricPlot({
               <path
                 d={paths[1]}
                 fill="none"
-                stroke="#858e9e"
+                stroke="var(--muted)"
                 strokeWidth="1.45"
                 strokeDasharray="4 4"
               />
@@ -144,7 +144,7 @@ export function MetricPlot({
                 d={paths[0]}
                 fill="none"
                 pathLength="1000"
-                stroke="#edffff"
+                stroke="var(--cream)"
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeDasharray="14 1000"

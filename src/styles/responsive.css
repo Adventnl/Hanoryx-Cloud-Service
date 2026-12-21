@@ -39,7 +39,7 @@
     padding-left: 16px;
   }
   main {
-    padding-inline: 26px;
+    --gutter: 26px;
     gap: 20px;
   }
   .metrics button {
@@ -139,12 +139,18 @@
   .login {
     grid-template-columns: 1fr;
   }
-  .loginArt {
-    display: none;
+  .login {
+    grid-template-rows: 24dvh 1fr;
   }
-  .loginMain .brand {
-    display: flex;
-    margin-bottom: 20px;
+  .loginArt {
+    padding: 24px;
+  }
+  .loginArt svg {
+    opacity: 0.45;
+  }
+  .loginMain {
+    align-items: start;
+    padding-top: 24px;
   }
 }
 @media (max-width: 680px) {
@@ -177,11 +183,12 @@
     right: -41px;
   }
   main {
-    padding: 20px 15px 42px;
+    --gutter: 15px;
+    padding-block: 20px 42px;
     gap: 17px;
   }
   h1 {
-    font-size: 23px;
+    font-size: 30px;
   }
   .head {
     gap: 12px;
@@ -251,7 +258,7 @@
     min-height: 65px;
   }
   .line strong {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   .line small,
   .dim,
@@ -276,7 +283,7 @@
     padding: 14px;
   }
   .tabs {
-    gap: 17px;
+    gap: 6px;
     font-size: 13px;
   }
   .actions {

@@ -1,3 +1,4 @@
+import { Hosting } from "../live/Hosting";
 import { ArrowRight, Box, Plus, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../components/Button";
@@ -101,6 +102,7 @@ export function Overview() {
           </Panel>
         )}
         <div className="stack">
+          {!demoMode && p && <Hosting key={p.id} id={p.id} />}
           {demoMode && p && (
             <Panel title="Applications" action={all("applications")}>
               {p.apps.map((a) => (
