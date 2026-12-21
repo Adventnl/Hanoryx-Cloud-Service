@@ -1,3 +1,5 @@
+import { ProjectBackend } from "../live/ProjectBackend";
+import { demoMode } from "../state/workspace";
 import { GitBranch, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../components/Button";
@@ -13,6 +15,17 @@ import { releases } from "../features/runtime/releases";
 import { go, route } from "../state/navigation";
 
 export function Deployments() {
+  return demoMode ? (
+    <DemoDeployments />
+  ) : (
+    <>
+      <Head title="Deployments" />
+      <ProjectBackend view="Website" />
+    </>
+  );
+}
+
+function DemoDeployments() {
   const { p, detail } = route(),
     [filter, set] = useState("All statuses");
   const r = p?.releases.find((x) => x.id === detail);

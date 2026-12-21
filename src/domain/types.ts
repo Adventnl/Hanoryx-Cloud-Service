@@ -78,6 +78,11 @@ export type Project = {
   archived: boolean;
   logo: number;
   caps: Partial<Record<Feature, State>>;
+  runtime?: {
+    services: Record<string, string>;
+    disks?: string;
+    offline?: boolean;
+  };
   updated: number;
   repo: string;
   branch: string;

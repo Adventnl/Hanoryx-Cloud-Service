@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const root = fileURLToPath(new URL("../src/", import.meta.url));
-const entries = [join(root, "main.tsx"), join(root, "live", "main.tsx")];
+const entries = [join(root, "main.tsx")];
 const extensions = [".ts", ".tsx", ".css"];
 
 function sourceFiles(directory) {
@@ -58,11 +58,13 @@ function resolveImport(path, specifier) {
 const allowedLayers = {
   domain: ["domain"],
   simulation: ["domain", "simulation"],
-  state: ["domain", "simulation", "state"],
+  api: ["api"],
+  state: ["api", "domain", "simulation", "state"],
   hooks: ["domain", "state", "hooks"],
   animations: ["domain", "state", "animations"],
   components: ["domain", "state", "hooks", "animations", "components"],
   features: [
+    "api",
     "domain",
     "state",
     "hooks",
@@ -71,6 +73,8 @@ const allowedLayers = {
     "features",
   ],
   pages: [
+    "api",
+    "live",
     "domain",
     "state",
     "hooks",
@@ -80,6 +84,7 @@ const allowedLayers = {
     "pages",
   ],
   app: [
+    "live",
     "domain",
     "simulation",
     "state",
@@ -90,8 +95,8 @@ const allowedLayers = {
     "pages",
     "app",
   ],
-  styles: ["styles"],
-  live: ["live", "components", "styles"],
+  styles: ["styles", "live"],
+  live: ["api", "live", "components", "domain", "state", "features"],
   "main.tsx": ["app", "animations", "styles"],
 };
 

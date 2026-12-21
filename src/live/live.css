@@ -1,242 +1,49 @@
-body {
-  margin: 0;
-}
-
-.live-console {
-  min-height: 100dvh;
-}
-
-.live-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 4rem;
-  padding: 0.75rem clamp(1rem, 4vw, 3rem);
-  border-bottom: 1px solid var(--line);
-}
-
-.live-header .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 20px;
-  font-weight: 680;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
-}
-
-.live-header .brand img {
-  width: 2rem;
-  height: 2rem;
-  margin-right: 0.25rem;
-  border-radius: 0.5rem;
-}
-
-.live-header .brand span {
-  color: var(--soft);
-  font-weight: 475;
-}
-
-.live-main {
-  max-width: 66rem;
-  padding: clamp(1rem, 5vw, 4rem);
-  margin: auto;
-}
-
-.live-main h1,
-.live-main h2 {
-  margin: 0 0 1rem;
-}
-
-.live-workspace {
+.live-backend {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: 12px;
+  padding: 12px 0;
 }
-
-.live-form,
-.live-project {
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  background: var(--surface);
+.live-backend .line + .line {
+  margin-top: -12px;
 }
-
-.live-form {
-  display: grid;
-  gap: 0.75rem;
-  align-content: start;
-  max-width: 32rem;
+.live-backend
+  > :is(p, small, .actions, .form, .live-tabs, textarea, pre, details) {
+  margin-inline: 16px;
 }
-
-.live-form label {
-  display: grid;
-  gap: 0.4rem;
+.live-backend textarea {
+  width: auto;
+  min-height: 12rem;
+  resize: vertical;
+  font-family: "IBM Plex Mono", monospace;
 }
-
-.live-form input {
-  width: 100%;
-  min-height: 2.5rem;
-  color: inherit;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 0.4rem;
-  padding: 0.5rem;
-}
-
-.live-form .btn {
-  justify-self: start;
-}
-
-.live-list {
-  display: grid;
-  gap: 0.45rem;
-  list-style: none;
-  padding: 0;
-}
-
-.live-list .btn {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  text-align: left;
-}
-
-.live-project {
-  margin-top: 1.5rem;
-  overflow-wrap: anywhere;
-}
-
-.live-project dt {
-  font-weight: 600;
-}
-
-.live-project dd {
-  margin: 0 0 0.6rem;
-}
-
-.live-error {
-  color: #ffa6aa;
-}
-
-@media (max-width: 40rem) {
-  .live-workspace {
-    grid-template-columns: 1fr;
-  }
-}
-.live-backend nav,
-.live-tabs,
-.live-service {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-.live-backend nav {
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 0.5rem;
-  margin: 1rem 0;
-}
-.live-console .btn[aria-pressed="true"] {
+.live-backend .btn[aria-pressed="true"] {
   color: var(--accent);
   background: var(--blush);
 }
-.live-service {
-  justify-content: space-between;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--line);
-}
-.live-backend small {
-  display: block;
-  margin: 0.5rem 0;
-  color: var(--soft);
-}
-.live-backend textarea,
-.live-backend pre {
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  padding: 1rem;
-  width: 100%;
-  font: 13px/1.6 monospace;
-  overflow: auto;
-}
-.live-backend textarea {
-  min-height: 12rem;
-  resize: vertical;
-}
-.live-backend summary {
-  cursor: pointer;
-  color: var(--accent);
-  margin: 1rem 0;
+.live-backend .live-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .live-scroll {
   overflow: auto;
   max-height: 32rem;
-  margin-top: 1rem;
 }
 .live-scroll table {
   border-collapse: collapse;
   width: 100%;
-  font: 13px/1.5 monospace;
+  font-family: "IBM Plex Mono", monospace;
   text-align: left;
 }
 .live-scroll :is(th, td) {
   border-bottom: 1px solid var(--line);
-  padding: 0.55rem;
-  white-space: pre;
-  max-width: 35rem;
-  overflow: auto;
+  padding: 0.55rem 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .live-scroll th {
   position: sticky;
   top: 0;
   background: var(--paper);
   color: var(--soft);
-}
-
-.live-login .loginMain {
-  padding: 2rem;
-}
-
-.live-login .live-form {
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.live-login .live-form .btn {
-  justify-self: stretch;
-}
-
-.live-login .brand {
-  position: relative;
-  z-index: 1;
-  gap: 5px;
-  font-size: 20px;
-  font-weight: 680;
-}
-
-.live-login .brand img {
-  width: 40px;
-  height: 40px;
-  margin-right: 5px;
-  border-radius: 8px;
-}
-
-@media (max-width: 820px) {
-  .live-login {
-    grid-template-columns: 1fr;
-  }
-
-  .live-login .loginArt {
-    display: none;
-  }
-
-  .live-login .loginMain .brand {
-    display: flex;
-    margin-bottom: 0.75rem;
-  }
 }

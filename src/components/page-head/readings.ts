@@ -1,9 +1,44 @@
 import { filesystems } from "../../domain/constants";
 import { route } from "../../state/navigation";
-import { db } from "../../state/workspace";
+import { db, demoMode } from "../../state/workspace";
 
 export function readings() {
   const { page, projects, p } = route();
+  if (!demoMode) {
+    const samples = projects.flatMap((project) =>
+      project.runtime ? [project.runtime] : [],
+    );
+    const services = samples.flatMap((sample) =>
+      Object.values(sample.services),
+    );
+    const ready = services.filter((state) => state === "ready").length;
+    const disks = (samples.find((sample) => sample.disks)?.disks ?? "")
+      .split("\n")
+      .slice(1)
+      .flatMap((line) => {
+        const columns = line.trim().split(/\s+/);
+        if (!/^\d+%$/.test(columns[4] ?? "")) return [];
+        return [
+          {
+            label: columns[5] + " used",
+            value: parseInt(columns[4], 10),
+            detail: "Host filesystem",
+          },
+        ];
+      });
+    return [
+      {
+        label: "Services ready",
+        value: services.length
+          ? Math.round((ready * 100) / services.length)
+          : null,
+        detail: services.length
+          ? ready + " of " + services.length + " observed services"
+          : "No service observations",
+      },
+      ...disks,
+    ];
+  }
   const disks = filesystems.map(([mount, total, free, value]) => ({
     label: mount + " used",
     value,

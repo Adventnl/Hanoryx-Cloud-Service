@@ -2,6 +2,7 @@ import { Menu, PanelLeft, Search } from "lucide-react";
 import { Button } from "../../components/Button";
 import type { Project } from "../../domain/types";
 import type { ShellPopup } from "../../hooks/useShellControls";
+import { demoMode } from "../../state/workspace";
 import { AccountMenu } from "./AccountMenu";
 import { Notifications } from "./Notifications";
 import { ProjectSwitcher } from "./ProjectSwitcher";
@@ -67,11 +68,13 @@ export function Header({
         <span>Search...</span>
         <kbd>⌘ K</kbd>
       </button>
-      <Notifications
-        expanded={popup === "bell"}
-        toggle={() => togglePopup("bell")}
-        close={closePopup}
-      />
+      {demoMode && (
+        <Notifications
+          expanded={popup === "bell"}
+          toggle={() => togglePopup("bell")}
+          close={closePopup}
+        />
+      )}
       <span className="divider" />
       <AccountMenu
         expanded={popup === "account"}

@@ -4,6 +4,8 @@ import { Head } from "../components/Head";
 import { Empty } from "../components/Panel";
 import { EventLog } from "../features/logs/EventLog";
 import { projectSettings } from "../features/projects/projectSettings";
+import { ProjectBackend } from "../live/ProjectBackend";
+import { demoMode } from "../state/workspace";
 import { Applications } from "../pages/Applications";
 import { Auth } from "../pages/Auth";
 import { Deployments } from "../pages/Deployments";
@@ -52,6 +54,28 @@ export function Page() {
         <Button onClick={() => go()}>All projects</Button>
       </Empty>
     );
+  if (!demoMode && (page === "development" || page === "repository")) {
+    return (
+      <>
+        <Head
+          title={page === "development" ? "Codex sessions" : "Repositories"}
+        />
+        <Empty
+          title={
+            page === "development"
+              ? "No live session provider"
+              : "Git deployments unavailable"
+          }
+        >
+          {page === "repository" && (
+            <Button onClick={() => go("deployments", p)}>
+              Open Deployments
+            </Button>
+          )}
+        </Empty>
+      </>
+    );
+  }
   if (p?.archived)
     return (
       <>
@@ -94,11 +118,24 @@ export function Page() {
         <FeaturePage feature="Repository" view={(p) => <Repository p={p} />} />
       );
     case "files":
-      return <FeaturePage view={(p) => <FileBrowser p={p} />} />;
+      return (
+        <FeaturePage
+          view={(p) =>
+            demoMode ? <FileBrowser p={p} /> : <ProjectBackend view="Files" />
+          }
+        />
+      );
     case "secrets":
       return <Secrets />;
     case "logs":
-      return <EventLog />;
+      return demoMode ? (
+        <EventLog />
+      ) : (
+        <>
+          <Head title="Logs" />
+          <ProjectBackend view="Activity" />
+        </>
+      );
     case "metrics":
       return <Metrics />;
     case "operations":

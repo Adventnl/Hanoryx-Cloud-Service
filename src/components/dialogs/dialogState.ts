@@ -23,7 +23,7 @@ export type Modal = {
   fields?: Field[];
   submit?: string;
   danger?: boolean;
-  run?: (v: Values) => string | void;
+  run?: (v: Values) => string | void | Promise<string | void>;
   wide?: boolean;
 };
 

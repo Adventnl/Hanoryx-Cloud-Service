@@ -31,7 +31,7 @@ pub async fn serve(
     assets: PathBuf,
     owner: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let index = assets.join("live.html");
+    let index = assets.join("index.html");
     if !index.is_file() {
         return Err("Dashboard assets are missing".into());
     }

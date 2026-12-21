@@ -10,7 +10,7 @@ import { disable, enable } from "../features/projects/capabilityActions";
 import { chooseProject } from "../features/projects/chooseProject";
 import { Logo } from "../features/projects/Logo";
 import { go, route } from "../state/navigation";
-import { db } from "../state/workspace";
+import { db, demoMode } from "../state/workspace";
 import { pages } from "./navigation";
 
 export function FeaturePage({
@@ -22,6 +22,39 @@ export function FeaturePage({
 }) {
   const { projects, p, page } = route(),
     title = pages.find((x) => x[0] === page)![1];
+  if (!demoMode)
+    return (
+      <>
+        <Head title={title}>
+          {page === "database" && (
+            <Button icon={Braces} onClick={() => go("rest", p)}>
+              REST API
+            </Button>
+          )}
+        </Head>
+        {p ? (
+          view(p)
+        ) : (
+          <Panel title="Select a project">
+            <List
+              rows={projects}
+              search={(x) => x.name}
+              placeholder="Search projects"
+              empty="No projects"
+            >
+              {(x) => (
+                <Line
+                  key={x.id}
+                  title={x.name}
+                  icon={<Logo p={x} />}
+                  onClick={() => go(page, x)}
+                />
+              )}
+            </List>
+          </Panel>
+        )}
+      </>
+    );
   const state = feature && p?.caps[feature];
   const job = db.jobs.find((j) => j.pid === p?.id && j.feature === feature);
   return (

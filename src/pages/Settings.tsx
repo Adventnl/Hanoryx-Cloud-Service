@@ -10,7 +10,7 @@ import { limits } from "../features/settings/hostActions";
 import { go, route } from "../state/navigation";
 import { audit } from "../state/operations";
 import { logout } from "../state/ownerSession";
-import { db, save } from "../state/workspace";
+import { db, demoMode, save } from "../state/workspace";
 
 export function Settings() {
   const { p } = route();
@@ -19,6 +19,20 @@ export function Settings() {
       <>
         <Head title={p.name + " settings"} back={() => go("overview", p)} />
         {projectSettings(p)}
+      </>
+    );
+  if (!demoMode)
+    return (
+      <>
+        <Head title="Settings" />
+        <Panel title="Owner account">
+          <Line title="Management session">
+            <Button icon={LogOut} onClick={() => logout()}>
+              Sign out
+            </Button>
+          </Line>
+          <Line title="Compute host" onClick={() => go("host")} />
+        </Panel>
       </>
     );
   return (

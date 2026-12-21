@@ -6,7 +6,15 @@ import {
 } from "../../vendor/supabase/studio/packages/pg-meta/src/query/Query.utils";
 import { Website, type Site } from "./Website";
 import { Button } from "../components/Button";
-import { request, ApiError, type Project } from "./api";
+import { List } from "../components/List";
+import { Empty, Line, Panel } from "../components/Panel";
+import { Status as StatusBadge } from "../components/Status";
+import { Tabs } from "../components/Tabs";
+import type { Project } from "../domain/types";
+import { go } from "../state/navigation";
+import { render } from "../state/workspace";
+import { expireSession } from "../state/ownerSession";
+import { request } from "../api/client";
 
 const labels = {
   database: "Database",
@@ -23,7 +31,7 @@ type Status = {
   anon: string;
   disks?: string;
   offline?: boolean;
-  observed: number;
+  observed?: number;
 };
 type Row = Record<string, unknown>;
 type Table = {
@@ -44,6 +52,9 @@ type Tab =
   | "Users"
   | "Buckets"
   | "Connect";
+export type BackendView =
+  Tab | "Database" | "Secrets" | "Site" | "Files" | "Disks";
+const databaseTabs = ["Tables", "SQL", "Policies"] as const;
 const costs = {
   database: "Shared PostgreSQL and metadata · ~191 MB",
   auth: "Password sign-in · ~11 MB",
@@ -69,7 +80,7 @@ function Grid({
             {keys.map((k) => (
               <th key={k}>{k}</th>
             ))}
-            {action && <th />}
+            {action && <th scope="col">Actions</th>}
           </tr>
         </thead>
         <tbody>
@@ -94,14 +105,22 @@ function Grid({
 }
 export function Backend({
   project,
-  onExpired,
+  view,
 }: {
   project: Project;
-  onExpired: (e: unknown) => void;
+  view: BackendView;
 }) {
   const [site, setSite] = useState<Site>();
   const [state, setState] = useState<Status>();
-  const [tab, setTab] = useState<Tab>("Services");
+  const initialTab: Tab =
+    view === "Database"
+      ? "Tables"
+      : ["Secrets", "Site", "Files"].includes(view)
+        ? "Website"
+        : view === "Disks"
+          ? "Services"
+          : (view as Tab);
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [job, setJob] = useState("");
@@ -112,6 +131,15 @@ export function Backend({
   const [original, setOriginal] = useState<Row>();
   const [draft, setDraft] = useState("");
   const active = useRef(true);
+  const running = useRef(false);
+
+  function observe(status: Status) {
+    setState(status);
+    if (!active.current) return;
+    project.runtime = status;
+    render();
+  }
+
   async function call<T>(action: string, params: Row = {}) {
     const res = await request<{ data: T; operation?: { id: string } }>(
       "/projects/" + project.id + "/backend",
@@ -125,50 +153,64 @@ export function Backend({
     return res.data;
   }
   async function run(name: string, fn: () => Promise<void>) {
+    if (running.current) return false;
+    running.current = true;
     setJob("");
     setError("");
     setBusy(name);
     try {
       await fn();
+      return true;
     } catch (e) {
-      if (active.current && e instanceof ApiError && e.status === 401)
-        onExpired(e);
-      else setError(e instanceof Error ? e.message : "Connection failed.");
+      if (active.current && !expireSession(e))
+        setError(e instanceof Error ? e.message : "Connection failed.");
+      return false;
     } finally {
+      running.current = false;
       setBusy("");
     }
   }
+  async function load(next: Tab) {
+    if (
+      next === "Services" ||
+      next === "Connect" ||
+      view === "Database" ||
+      next === "Users" ||
+      next === "Buckets"
+    ) {
+      const status = await call<Status>("status");
+      observe(status);
+      if (
+        status.offline ||
+        (view === "Database" && status.services.database !== "ready") ||
+        (next === "Users" && status.services.auth !== "ready") ||
+        (next === "Buckets" && status.services.storage !== "ready")
+      )
+        return;
+    }
+    if (next === "Website") setSite(await call("web"));
+    if (next === "Tables") setTables(await call("tables"));
+    if (["Usage", "Activity", "Users", "Buckets", "Policies"].includes(next))
+      setRows(await call(next.toLowerCase()));
+  }
+
   function open(next: Tab) {
     setTab(next);
     setRows(undefined);
     setTable(undefined);
     setDraft("");
-    run("Loading", async () => {
-      if (next === "Services" || next === "Website") {
-        if (next === "Services") setState(await call("status"));
-        if (next === "Website") setSite(await call("web"));
-      }
-      if (next === "Tables") {
-        setTables([]);
-        setTables(await call("tables"));
-      }
-      if (
-        next === "Usage" ||
-        next === "Activity" ||
-        next === "Users" ||
-        next === "Buckets" ||
-        next === "Policies"
-      )
-        setRows(await call(next.toLowerCase()));
-    });
+    setTables([]);
+    void run("Loading", () => load(next));
   }
+
   useEffect(() => {
     active.current = true;
-    open("Services");
+    open(initialTab);
     return () => {
       active.current = false;
     };
   }, []);
+
   function change(service: Service, action: string) {
     if (
       action === "stop" &&
@@ -176,7 +218,7 @@ export function Backend({
     )
       return;
     run(labels[service] + " · " + action, async () =>
-      setState(await call(action, { service })),
+      observe(await call(action, { service })),
     );
   }
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -241,56 +283,96 @@ export function Backend({
     });
   }
   const s = state?.services ?? {};
-  const tabs: Tab[] = ["Services"];
-  if (s.database === "ready") tabs.push("Tables", "SQL", "Policies");
-  if (s.auth === "ready") tabs.push("Users");
-  if (s.storage === "ready") tabs.push("Buckets");
-  if (state && !state.offline) tabs.push("Website", "Usage", "Activity");
-  if (state?.anon) tabs.push("Connect");
+  const unavailable =
+    state &&
+    (view === "Database" && s.database !== "ready"
+      ? "Database"
+      : tab === "Users" && s.auth !== "ready"
+        ? "Authentication"
+        : tab === "Buckets" && s.storage !== "ready"
+          ? "Storage"
+          : tab === "Connect" && !state.anon
+            ? "Database"
+            : undefined);
   return (
-    <div className="live-backend">
-      <nav aria-label="Backend">
-        {tabs.map((t) => (
-          <Button
-            key={t}
-            aria-pressed={tab === t}
-            disabled={!!busy}
-            onClick={() => open(t)}
-          >
-            {t}
+    <Panel
+      className="live-backend"
+      title={
+        tab === "Services"
+          ? view === "Disks"
+            ? "Server disks"
+            : "Services"
+          : undefined
+      }
+      action={
+        tab === "Services" &&
+        !error && (
+          <Button disabled={!!busy} onClick={() => open(tab)}>
+            Refresh
           </Button>
-        ))}
-      </nav>
+        )
+      }
+    >
+      {view === "Database" && s.database === "ready" && (
+        <Tabs
+          items={[...databaseTabs]}
+          value={tab}
+          change={(next) => {
+            if (!busy) open(next as Tab);
+          }}
+        />
+      )}
       {busy && <p role="status">{busy}…</p>}
       {error && (
-        <p className="live-error" role="alert">
-          {error}
-        </p>
+        <div className="actions">
+          <p role="alert">{error}</p>
+          <Button disabled={!!busy} onClick={() => open(tab)}>
+            Refresh
+          </Button>
+        </div>
+      )}
+      {unavailable && (
+        <Empty title={unavailable + " unavailable"}>
+          <Button onClick={() => go("overview", project)}>
+            Manage services
+          </Button>
+        </Empty>
       )}
       {tab === "Website" && site && (
         <Website
           site={site}
+          view={view}
           busy={!!busy}
           change={(action, params) =>
             run("Updating", async () => setSite(await call(action, params)))
           }
         />
       )}
-      {state && tab === "Services" && (
+      {state &&
+        view === "Disks" &&
+        (state.disks ? (
+          <pre>{state.disks}</pre>
+        ) : (
+          <p>Disk usage unavailable.</p>
+        ))}
+      {state && tab === "Services" && view !== "Disks" && (
         <>
           {state.offline && !Object.keys(s).length && (
-            <p>No capabilities enabled.</p>
+            <p>The runtime is unavailable for this project.</p>
           )}
           {!state.offline && (
             <>
               {(Object.keys(labels) as Service[]).map((k) => (
-                <div className="live-service" key={k}>
-                  <div>
-                    <strong>{labels[k]}</strong>
-                    <small>{s[k] ?? costs[k]}</small>
-                  </div>
+                <Line key={k} title={labels[k]} sub={costs[k]}>
+                  <StatusBadge
+                    value={
+                      s[k]
+                        ? s[k][0].toUpperCase() + s[k].slice(1)
+                        : "Not enabled"
+                    }
+                  />
                   {s[k] && k !== "database" ? (
-                    <div>
+                    <div className="actions">
                       <Button
                         disabled={!!busy}
                         onClick={() =>
@@ -322,14 +404,13 @@ export function Backend({
                       </Button>
                     )
                   )}
-                </div>
+                </Line>
               ))}
-              <small>
-                Checked {new Date(state.observed * 1000).toLocaleTimeString()}
-              </small>
-              <Button disabled={!!busy} onClick={() => open("Services")}>
-                Refresh
-              </Button>
+              {state.observed && (
+                <small>
+                  Checked {new Date(state.observed * 1000).toLocaleTimeString()}
+                </small>
+              )}
               {state.disks && (
                 <details>
                   <summary>Server disks</summary>
@@ -340,14 +421,14 @@ export function Backend({
           )}
         </>
       )}
-      {state && ["Tables", "SQL", "Policies"].includes(tab) && (
+      {!unavailable && state && ["Tables", "SQL", "Policies"].includes(tab) && (
         <p>
           <code>
             {state.database} · {state.role}
           </code>
         </p>
       )}
-      {tab === "Tables" && (
+      {s.database === "ready" && tab === "Tables" && (
         <>
           <div className="live-tabs">
             {tables.map((t) => (
@@ -398,7 +479,7 @@ export function Backend({
           )}
         </>
       )}
-      {tab === "SQL" && (
+      {s.database === "ready" && tab === "SQL" && (
         <>
           <textarea
             aria-label="SQL"
@@ -429,8 +510,8 @@ export function Backend({
           </Button>
         </>
       )}
-      {(tab === "Users" || tab === "Buckets") && (
-        <form className="live-form" onSubmit={submit}>
+      {state && !unavailable && (tab === "Users" || tab === "Buckets") && (
+        <form className="form" onSubmit={submit}>
           {tab === "Users" ? (
             <>
               <strong>Registration closed</strong>
@@ -465,7 +546,30 @@ export function Backend({
           </Button>
         </form>
       )}
-      {rows && (
+      {rows && tab === "Activity" && (
+        <List
+          rows={rows}
+          search={(row) => [row.action, row.status, row.operation].join(" ")}
+          placeholder="Search operations"
+          empty="No operations"
+        >
+          {(row) => (
+            <Line
+              key={String(row.operation)}
+              title={String(row.action)}
+              sub={String(row.updated_utc) + " UTC"}
+              onClick={() => go("operations", project, String(row.operation))}
+            >
+              <StatusBadge
+                value={String(row.status).replace(/^./, (letter) =>
+                  letter.toUpperCase(),
+                )}
+              />
+            </Line>
+          )}
+        </List>
+      )}
+      {rows && tab !== "Activity" && (
         <Grid
           rows={rows}
           label={tab === "Tables" ? "Edit" : "Delete"}
@@ -483,7 +587,7 @@ export function Backend({
           }
         />
       )}
-      {state && tab === "Connect" && (
+      {state?.anon && tab === "Connect" && (
         <>
           <h3>Supabase JS</h3>
           <pre>{`import { createClient } from '@supabase/supabase-js'
@@ -498,7 +602,14 @@ const client = createClient(
           </p>
         </>
       )}
-      {job && <small>Completed · {job}</small>}
-    </div>
+      {job && (
+        <div className="actions">
+          <small role="status">Completed · {job}</small>
+          <Button onClick={() => go("operations", project, job)}>
+            View operation
+          </Button>
+        </div>
+      )}
+    </Panel>
   );
 }

@@ -9,6 +9,8 @@ import { close, getDialog, type Modal, show, type Values } from "./dialogState";
 function Dialog({ modal: m }: { modal: Modal }) {
   const ref = useRef<HTMLDialogElement>(null);
   const opened = useRef(externalVersion);
+  const submitting = useRef(false);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [v, set] = useState<Values>(() =>
     Object.fromEntries(
@@ -50,13 +52,16 @@ function Dialog({ modal: m }: { modal: Modal }) {
       ref={ref}
       aria-labelledby="dialog-title"
       className={m.wide ? "wide" : ""}
-      onCancel={close}
+      onCancel={(event) => {
+        if (submitting.current) event.preventDefault();
+        else close();
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) close();
+        if (e.target === ref.current && !submitting.current) close();
       }}
     >
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           if (!m.run) {
             ref.current
@@ -68,9 +73,26 @@ function Dialog({ modal: m }: { modal: Modal }) {
             setError("Workspace updated in another tab. Reopen this action.");
             return;
           }
-          const result = m.run?.(v);
-          if (result) setError(result);
-          else if (getDialog()?.modal === m) close();
+          if (submitting.current) return;
+          try {
+            const response = m.run(v);
+            if (response instanceof Promise) {
+              submitting.current = true;
+              setPending(true);
+            }
+            const result = await response;
+            if (result) setError(result);
+            else if (getDialog()?.modal === m) close();
+          } catch (error) {
+            setError(
+              error instanceof Error
+                ? error.message
+                : "Action failed. Try again.",
+            );
+          } finally {
+            submitting.current = false;
+            setPending(false);
+          }
         }}
       >
         <div className="panelHead">
@@ -80,6 +102,7 @@ function Dialog({ modal: m }: { modal: Modal }) {
             aria-label="Close"
             className="ghost"
             onClick={close}
+            disabled={pending}
           />
         </div>
         <div className="form">
@@ -88,6 +111,7 @@ function Dialog({ modal: m }: { modal: Modal }) {
               "aria-label": f.label,
               value: v[f.label],
               required: !f.optional,
+              disabled: pending,
               onChange: (e: { target: { value: string } }) => {
                 set({ ...v, [f.label]: e.target.value });
                 setError("");
@@ -126,8 +150,10 @@ function Dialog({ modal: m }: { modal: Modal }) {
         </div>
         {m.run && (
           <footer>
-            <Button onClick={close}>Cancel</Button>
-            <Button primary danger={m.danger} type="submit">
+            <Button onClick={close} disabled={pending}>
+              Cancel
+            </Button>
+            <Button primary danger={m.danger} disabled={pending} type="submit">
               {m.submit || "Save"}
             </Button>
           </footer>

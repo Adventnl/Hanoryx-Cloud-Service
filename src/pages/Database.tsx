@@ -1,3 +1,5 @@
+import { demoMode } from "../state/workspace";
+import { Backend } from "../live/Backend";
 import { KeyRound, Plus, Table2, Trash2 } from "lucide-react";
 import { Button } from "../components/Button";
 import { confirmAction, show } from "../components/dialogs/dialogState";
@@ -12,6 +14,14 @@ import { go, route } from "../state/navigation";
 import { audit } from "../state/operations";
 
 export function DatabaseView({ p }: { p: Project }) {
+  return demoMode ? (
+    <DemoDatabaseView p={p} />
+  ) : (
+    <Backend project={p} view="Database" />
+  );
+}
+
+function DemoDatabaseView({ p }: { p: Project }) {
   const { detail, tab } = route(),
     tabs = ["Table editor", "SQL editor", "Schema", "Policies", "Settings"],
     keys = ["tables", "sql", "schema", "policies", "settings"],

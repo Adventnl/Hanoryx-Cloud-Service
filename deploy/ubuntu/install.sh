@@ -28,7 +28,7 @@ source /etc/os-release
 for command in curl openssl sha256sum systemctl ss flock; do
   command -v "$command" >/dev/null || { printf 'Missing command %s\n' "$command" >&2; exit 1; }
 done
-[[ -x "$release/bin/hanoryx-cloud" && -f "$release/dashboard/live.html" && -d "$release/dashboard/assets" && -f "$release/$service" ]]
+[[ -x "$release/bin/hanoryx-cloud" && -f "$release/dashboard/index.html" && -d "$release/dashboard/assets" && -f "$release/$service" ]]
 if [[ -n $(find "$release" ! -type d ! -type f -print -quit) ]]; then
   printf 'Release must contain only regular files and directories.\n' >&2
   exit 1

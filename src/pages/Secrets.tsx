@@ -1,3 +1,5 @@
+import { ProjectBackend } from "../live/ProjectBackend";
+import { demoMode } from "../state/workspace";
 import { KeyRound, Plus } from "lucide-react";
 import { Button } from "../components/Button";
 import { Head } from "../components/Head";
@@ -10,6 +12,17 @@ import { secret } from "../features/secrets/secretEditor";
 import { go, route } from "../state/navigation";
 
 export function Secrets() {
+  return demoMode ? (
+    <DemoSecrets />
+  ) : (
+    <>
+      <Head title="Secrets" />
+      <ProjectBackend view="Secrets" />
+    </>
+  );
+}
+
+function DemoSecrets() {
   const { p, projects, detail } = route(),
     s = p?.secrets.find((x) => x.name === detail);
   if (p && s) return <SecretDetails p={p} s={s} />;

@@ -16,6 +16,8 @@ import { newProject } from "../features/projects/projectSettings";
 import { newApp } from "../features/runtime/applicationActions";
 import { ReleaseLine } from "../features/runtime/ReleaseLine";
 import { releases } from "../features/runtime/releases";
+import { ProjectBackend } from "../live/ProjectBackend";
+import { demoMode } from "../state/workspace";
 import { go, route } from "../state/navigation";
 
 export function Overview() {
@@ -30,7 +32,7 @@ export function Overview() {
   return (
     <>
       <Head title={p?.name || "Overview"}>
-        <Range value={range} onChange={set} />
+        {demoMode && <Range value={range} onChange={set} />}
         {p ? (
           <>
             <Button
@@ -39,9 +41,15 @@ export function Overview() {
               aria-label="Project settings"
               onClick={() => go("settings", p)}
             />
-            <Button icon={Plus} primary onClick={() => newApp(p)}>
-              New application
-            </Button>
+            {demoMode ? (
+              <Button icon={Plus} primary onClick={() => newApp(p)}>
+                New application
+              </Button>
+            ) : (
+              <Button icon={Plus} primary onClick={() => go("deployments", p)}>
+                Deploy site
+              </Button>
+            )}
           </>
         ) : (
           <Button icon={Plus} primary onClick={newProject}>
@@ -54,14 +62,16 @@ export function Overview() {
           <Logo p={p} />
           <code>prj_{p.id}</code>
           <Clipboard text={p.id} />
-          <span>Updated {ago(p.updated)}</span>
+          <span>
+            {demoMode ? "Updated" : "Created"} {ago(p.updated)}
+          </span>
           <button className="link" onClick={() => go("operations", p)}>
             Operations <ArrowRight size={14} />
           </button>
         </div>
       )}
       {!p && projects.length > 0 && <ProjectMap projects={projects} />}
-      {(!p || p.apps.length > 0) && (
+      {demoMode && (!p || p.apps.length > 0) && (
         <Chart
           range={range}
           scope={p ? (p.logo + 2) * 0.05 : 1}
@@ -70,7 +80,11 @@ export function Overview() {
       )}
       <div className="split">
         {p ? (
-          <Capabilities p={p} />
+          demoMode ? (
+            <Capabilities p={p} />
+          ) : (
+            <ProjectBackend view="Services" />
+          )
         ) : (
           <Panel
             title={
@@ -87,7 +101,7 @@ export function Overview() {
           </Panel>
         )}
         <div className="stack">
-          {p && (
+          {demoMode && p && (
             <Panel title="Applications" action={all("applications")}>
               {p.apps.map((a) => (
                 <Line
@@ -109,17 +123,26 @@ export function Overview() {
               )}
             </Panel>
           )}
-          <Panel title="Recent deployments" action={all("deployments")}>
-            {recent.map(({ p, r }) => (
-              <ReleaseLine p={p} r={r} key={r.id} compact />
-            ))}
-            {!recent.length && (
+          {demoMode ? (
+            <Panel title="Recent deployments" action={all("deployments")}>
+              {recent.map(({ p, r }) => (
+                <ReleaseLine p={p} r={r} key={r.id} compact />
+              ))}
+              {!recent.length && (
+                <Line
+                  title="New deployment"
+                  onClick={() => go("deployments", p)}
+                />
+              )}
+            </Panel>
+          ) : (
+            <Panel title="Deployments">
               <Line
-                title="New deployment"
+                title="Manage private sites"
                 onClick={() => go("deployments", p)}
               />
-            )}
-          </Panel>
+            </Panel>
+          )}
           {p && (
             <Panel title="Connections">
               {(["networking", "files", "secrets"] as const).map((page, i) => (

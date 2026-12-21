@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { preview } from "vite";
 import { chromium } from "playwright";
 
-const server = await preview({ preview: { host: "127.0.0.1", port: 5199 } });
+const server = await preview({
+  mode: "demo",
+  preview: { host: "127.0.0.1", port: 5199 },
+});
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],

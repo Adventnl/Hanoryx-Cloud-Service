@@ -1,6 +1,6 @@
 import { deploySteps, owner } from "../domain/constants";
 import { app, file, workspace } from "../domain/factories";
-import type { Job, Release } from "../domain/types";
+import type { Job, Project, Release } from "../domain/types";
 import { id } from "../domain/values";
 
 const names = [
@@ -165,7 +165,7 @@ function seedProject(name: string, i: number) {
   return p;
 }
 
-export function seed() {
+export function seed(): ReturnType<typeof emptySnapshot> {
   const projects = names.map(seedProject);
   const jobs: Job[] = [];
   const titles = [
@@ -220,19 +220,29 @@ export function seed() {
     });
   }
   return {
+    ...emptySnapshot(),
     projects,
     jobs,
-    staleSince: 0,
-    email: owner,
     display: "Advent NL",
-    seen: 0,
-    limits: { builds: 2, sessions: 3, disk: 90 },
-    failure: "None",
     inventory: [
       app("nginx.service", "systemd", 80),
       app("redis-cache", "Docker", 6379),
       app("metrics-exporter", "Docker", 9100),
     ].map((a) => ({ ...a, rights: [], ownership: "Discovered" })),
+  };
+}
+
+export function emptySnapshot() {
+  return {
+    projects: [] as Project[],
+    jobs: [] as Job[],
+    staleSince: 0,
+    email: owner,
+    display: "Owner",
+    seen: 0,
+    limits: { builds: 2, sessions: 3, disk: 90 },
+    failure: "None",
+    inventory: [] as ReturnType<typeof app>[],
     installed: true,
   };
 }

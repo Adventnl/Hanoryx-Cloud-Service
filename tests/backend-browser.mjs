@@ -22,7 +22,15 @@ const api = async (id, sql) => {
 };
 const button = (p, name) => p.getByRole("button", { name, exact: true });
 const go = async (p, name) => {
-  await button(p, name).click();
+  await p
+    .getByRole("button", { name: /^(All projects|Hanoryx|Sandbox)$/ })
+    .click();
+  await p
+    .locator(".popup")
+    .getByRole("button", { name: new RegExp("^" + name) })
+    .click();
+  if (!p.url().includes("/database"))
+    await p.getByRole("link", { name: "Database", exact: true }).click();
   await button(p, "SQL").waitFor();
 };
 const db = (id) => "p" + id.replaceAll("-", "");
@@ -39,7 +47,7 @@ try {
   await p.goto(url);
   await p.getByLabel("Owner token").fill(token);
   await button(p, "Sign in").click();
-  await button(p, "Sign out").waitFor();
+  await button(p, "Account menu").waitFor();
   await q.goto(url);
   await Promise.all([go(p, "Hanoryx"), go(q, "Sandbox")]);
   await Promise.all([p, q].map((x) => run(x, "select current_database()")));
@@ -77,12 +85,13 @@ try {
       "second",
     );
     await p.setViewportSize({ width: 390, height: 844 });
-    await button(p, "Connect").click();
+    await button(p, "REST API").click();
     assert(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    await button(p, "Account menu").click();
     await button(p, "Sign out").click();
     await button(p, "Sign in").waitFor();
     console.log(

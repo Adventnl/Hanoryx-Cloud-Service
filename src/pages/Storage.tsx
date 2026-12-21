@@ -1,3 +1,4 @@
+import { Backend } from "../live/Backend";
 import { Folder, Plus } from "lucide-react";
 import { Button } from "../components/Button";
 import { confirmAction, show } from "../components/dialogs/dialogState";
@@ -8,9 +9,17 @@ import { FileBrowser } from "../features/files/FileBrowser";
 import { download } from "../features/files/fileTransfers";
 import { go, route } from "../state/navigation";
 import { audit } from "../state/operations";
-import { notify } from "../state/workspace";
+import { notify, demoMode } from "../state/workspace";
 
 export function Storage({ p }: { p: Project }) {
+  return demoMode ? (
+    <DemoStorage p={p} />
+  ) : (
+    <Backend project={p} view="Buckets" />
+  );
+}
+
+function DemoStorage({ p }: { p: Project }) {
   const { detail, tab } = route(),
     b = p.buckets.find((x) => x.name === detail);
   if (tab) {

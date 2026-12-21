@@ -5,14 +5,15 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run check:boundaries && tsc --noEmit && vite build",
-    "build:server": "npm run check:boundaries && tsc --noEmit && vite build --config vite.live.config.mjs",
+    "build:server": "npm run build -- --outDir server-dist",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "preview": "vite preview",
-    "test": "npm run build && node tests/flows.mjs",
+    "test": "npm run build:demo && node tests/flows.mjs",
     "test:server": "npm run build:server && cargo build --locked --manifest-path server/Cargo.toml && node tests/live.mjs",
     "screens": "node tests/screens.mjs",
-    "a11y": "npm run build && node tests/accessibility.mjs",
-    "motion": "npm run build && node tests/motion.mjs"
+    "a11y": "npm run build:demo && node tests/accessibility.mjs",
+    "motion": "npm run build:demo && node tests/motion.mjs",
+    "build:demo": "npm run build -- --mode demo"
   },
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^5.3.1",

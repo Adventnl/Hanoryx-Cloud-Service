@@ -2,7 +2,7 @@ import { ChevronRight, Server, Settings, X } from "lucide-react";
 import { Brand } from "../../components/Brand";
 import { Button } from "../../components/Button";
 import type { Project } from "../../domain/types";
-import { db } from "../../state/workspace";
+import { db, demoMode } from "../../state/workspace";
 import { nav } from "../navigation";
 
 export function Sidebar({
@@ -79,10 +79,11 @@ export function Sidebar({
           </span>
           <span className="grow">
             hanoryx-server
-            <small>
-              <i />
-              Online
-            </small>
+            {demoMode && (
+              <small>
+                <i /> Online
+              </small>
+            )}
           </span>
           <ChevronRight size={15} />
         </button>

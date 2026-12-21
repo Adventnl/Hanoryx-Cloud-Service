@@ -8,11 +8,11 @@ Open [console.hanoryx.com](https://console.hanoryx.com/) and sign in with the ow
 
 On the Mac, connect to Tailscale and run `scripts/connect.sh --copy-token` to copy the credential. Use `scripts/connect.sh` for private site previews and direct Supabase connections.
 
-- Select a project. **Services** shows observed health. Enable Database before Auth or REST, then Auth before Storage. Start, stop and restart apply to project services only.
+- Select a project. **Overview** shows observed service health. Enable Database before Auth or REST, then Auth before Storage. Start, stop and restart apply to project services only.
 - **Tables**, **SQL** and **Policies** use the selected database's restricted SQL identity and the `app` schema. **Users** creates confirmed application accounts. Registration and email recovery are disabled. **Buckets** creates private buckets.
-- **Connect** gives the Supabase JS initialization code. Use the supplied project-specific storage key to avoid session collisions between apps on the same host. The client uses port 7481 through the SSH tunnel. Server-side applications on Hanoryx can use the same URL directly.
-- **Website** deploys HTML and text assets. Set `SITE_PASSWORD` first. Open the resulting private URL with HTTP Basic username `preview`. Replace the password to rotate it. The site runs on port 7483 and has an independent browser origin. Use a recent Chromium browser for project subdomains of localhost. Only deploy trusted client code.
-- **Activity** shows the latest 50 backend jobs. **Usage** samples the project's running containers and shared infrastructure.
+- **Database → REST API** gives the Supabase JS initialization code. Use the supplied project-specific storage key to avoid session collisions between apps on the same host. The client uses port 7481 through the SSH tunnel. Server-side applications on Hanoryx can use the same URL directly.
+- **Deployments** deploys HTML and text assets. Set `SITE_PASSWORD` first. Open the resulting private URL with HTTP Basic username `preview`. Replace the password to rotate it. The site runs on port 7483 and has an independent browser origin. Use a recent Chromium browser for project subdomains of localhost. Only deploy trusted client code.
+- **Operations** shows the latest 50 backend jobs. **Metrics** samples the project's running containers and shared infrastructure.
 
 The real [Workspace app](apps/workspace) uses Supabase JS for password login, private notes and file transfers. To install on a fresh project with all four services enabled and a site password set, run the following from the Mac with the tunnel open. Omit `--init` on redeploy. It creates a notes table and files bucket on initial setup. Add an account under Users.
 
@@ -47,9 +47,15 @@ No external PostgreSQL port, Realtime, Edge Functions, social login, mail delive
 
 [Vendored upstream components](vendor/supabase/README.md) provide Auth, Storage, PostgREST, database metadata and selected Studio logic. The [two-project proof](proof/m1/README.md) can run with pinned release images or images built from those sources.
 
-## Browser demo
+## Develop the console
 
-Use Node 24. Run `npm ci` and `npm run dev`. The demo build is in `dist/` after `npm run build`.
+Use Node 24. Run `npm ci` and `npm run dev`, then open [localhost:5173](http://localhost:5173/). The dev server and the Ubuntu release use the same console and owner sign-in. Vite proxies `/api/v1` to the configured Hanoryx API, which defaults to `https://console.hanoryx.com`. For a local Rust service or SSH tunnel, run `HANORYX_API_ORIGIN=http://127.0.0.1:7480 npm run dev`.
+
+Build with `npm run build` or `npm run build:server`. The latter writes the same console to `server-dist/` for the Ubuntu release.
+
+## Simulation and tests
+
+Run `npm run dev -- --mode demo` to exercise the simulation locally. `npm run build:demo` writes its fixture build to `demo-dist/`.
 
 - Open the dashboard with six sample projects. Use ⌘K or Ctrl+K to jump to a page or application.
 - Choose **New project** to start empty. Enable capabilities from its overview. **Settings → Simulation** can inject a failure into the next operation, pause telemetry, expire a session or open owner setup.
@@ -59,7 +65,7 @@ Use Node 24. Run `npm ci` and `npm run dev`. The demo build is in `dist/` after 
 
 ## Verification
 
-Install Chromium once with `npx playwright install chromium`. Run `npm test` for the demo and `npm run test:server` for the real dashboard, API and CLI. Run `npm run a11y` for automated demo accessibility checks. With the dev server running, `npm run screens` captures desktop and mobile views in `.impeccable/review/`.
+Install Chromium once with `npx playwright install chromium`. Run `npm test` for the demo and `npm run test:server` for the real dashboard, API and CLI. Run `npm run a11y` for automated demo accessibility checks. With the dev server running in demo mode, `npm run screens` captures desktop and mobile views in `.impeccable/review/`.
 
 ## Boundaries
 
@@ -69,6 +75,4 @@ Demo records and events are synthetic. Browser storage holds the local demo, inc
 
 `src/domain` defines the shared data model. `src/state` owns navigation, persistence coordination, and operation commands. `src/simulation` owns local snapshot storage, sample data, and simulated progression. Run `npm run check:boundaries` to check import direction, cycles, and reachability through both eager and lazy routes. The production build runs the same check.
 
-The Ubuntu dashboard starts in `src/live/main.tsx` and uses the API in `server/src`. See [build.md](build.md) for the live integration plan and acceptance gates.
-
-2026
+The console uses the Rust API in `server/src`. The project pages in `src/pages` connect to it through `src/api` and the live feature controls. See [build.md](build.md) for the integration plan and acceptance gates.

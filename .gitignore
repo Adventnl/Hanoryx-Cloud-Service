@@ -1,6 +1,7 @@
 .DS_Store
 node_modules
 dist
+demo-dist
 .impeccable/review
 server/target/
 server-dist/

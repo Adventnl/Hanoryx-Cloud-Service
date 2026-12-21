@@ -1,6 +1,27 @@
+import type { Project as ApiProject } from "../api/client";
+import { workspace } from "../domain/factories";
 import { simulator, type Snapshot, StaleSnapshot } from "../simulation/client";
+import { emptySnapshot } from "../simulation/seed";
 
-export const db = simulator.load();
+export const demoMode = import.meta.env.MODE === "demo";
+export const db = demoMode ? simulator.load() : emptySnapshot();
+
+export function upsertProject(project: ApiProject) {
+  const current = db.projects.find((p) => p.id === project.id);
+  if (current) {
+    current.name = project.name;
+    return current;
+  }
+  const created = project.created_at * 1000;
+  const p = {
+    ...workspace(project.name, parseInt(project.id.slice(0, 2), 16) % 6),
+    id: project.id,
+    created,
+    updated: created,
+  };
+  db.projects.push(p);
+  return p;
+}
 
 export let externalVersion = 0;
 
@@ -10,7 +31,7 @@ function refresh(next: Snapshot) {
   render();
 }
 
-simulator.subscribe(refresh);
+if (demoMode) simulator.subscribe(refresh);
 
 let revision = 0;
 
@@ -43,6 +64,7 @@ export function notify(message: string) {
 }
 
 export function save(message?: string) {
+  if (!demoMode) return;
   try {
     simulator.persist(db);
   } catch (error) {

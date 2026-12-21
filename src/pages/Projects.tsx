@@ -7,7 +7,7 @@ import { Panel } from "../components/Panel";
 import { Tabs } from "../components/Tabs";
 import { ProjectLine } from "../features/projects/ProjectLine";
 import { newProject } from "../features/projects/projectSettings";
-import { db } from "../state/workspace";
+import { db, demoMode } from "../state/workspace";
 
 export function Projects() {
   const [tab, set] = useState("Active");
@@ -18,13 +18,17 @@ export function Projects() {
           New project
         </Button>
       </Head>
-      <Tabs items={["Active", "Archived"]} value={tab} change={set} />
+      {demoMode && (
+        <Tabs items={["Active", "Archived"]} value={tab} change={set} />
+      )}
       <Panel>
         <List
           rows={db.projects.filter((p) => p.archived === (tab === "Archived"))}
           placeholder="Search projects"
           search={(p) => p.name + p.id + p.repo}
-          empty={"No " + tab.toLowerCase() + " projects"}
+          empty={
+            demoMode ? "No " + tab.toLowerCase() + " projects" : "No projects"
+          }
         >
           {(p) => <ProjectLine p={p} key={p.id} />}
         </List>

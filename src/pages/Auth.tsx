@@ -1,3 +1,4 @@
+import { Backend } from "../live/Backend";
 import { UserPlus, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../components/Button";
@@ -11,9 +12,13 @@ import { appFlow, configure, invite } from "../features/auth/authActions";
 import { UserDetails } from "../features/auth/UserDetails";
 import { go, route } from "../state/navigation";
 import { audit } from "../state/operations";
-import { db } from "../state/workspace";
+import { db, demoMode } from "../state/workspace";
 
 export function Auth({ p }: { p: Project }) {
+  return demoMode ? <DemoAuth p={p} /> : <Backend project={p} view="Users" />;
+}
+
+function DemoAuth({ p }: { p: Project }) {
   const { detail } = route(),
     user = p.users.find((u) => u.id === detail),
     a = p.auth;

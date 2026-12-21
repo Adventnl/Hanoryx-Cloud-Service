@@ -1,7 +1,10 @@
 import { preview } from "vite";
 import { chromium } from "playwright";
 import { createRequire } from "node:module";
-const server = await preview({ preview: { host: "127.0.0.1", port: 5197 } });
+const server = await preview({
+  mode: "demo",
+  preview: { host: "127.0.0.1", port: 5197 },
+});
 const browser = await chromium.launch();
 const page = await browser.newPage({ reducedMotion: "reduce" });
 const url = server.resolvedUrls.local[0];

@@ -1,3 +1,5 @@
+import { ProjectBackend } from "../live/ProjectBackend";
+import { demoMode } from "../state/workspace";
 import { useState } from "react";
 import { Head } from "../components/Head";
 import { Line, Panel } from "../components/Panel";
@@ -6,6 +8,17 @@ import { Range } from "../features/metrics/Range";
 import { go, route } from "../state/navigation";
 
 export function Metrics() {
+  return demoMode ? (
+    <DemoMetrics />
+  ) : (
+    <>
+      <Head title="Metrics" />
+      <ProjectBackend view="Usage" />
+    </>
+  );
+}
+
+function DemoMetrics() {
   const { p, projects } = route(),
     [range, set] = useState(1);
   return (

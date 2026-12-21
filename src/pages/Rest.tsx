@@ -1,3 +1,5 @@
+import { demoMode } from "../state/workspace";
+import { Backend } from "../live/Backend";
 import { Button } from "../components/Button";
 import { Clipboard } from "../components/Clipboard";
 import { show } from "../components/dialogs/dialogState";
@@ -9,6 +11,10 @@ import { go } from "../state/navigation";
 import { audit } from "../state/operations";
 
 export function Rest({ p }: { p: Project }) {
+  return demoMode ? <DemoRest p={p} /> : <Backend project={p} view="Connect" />;
+}
+
+function DemoRest({ p }: { p: Project }) {
   const base = "https://" + p.id + ".api.example/rest/v1";
   return (
     <>

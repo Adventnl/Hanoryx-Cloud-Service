@@ -1,3 +1,5 @@
+import { ProjectBackend } from "../live/ProjectBackend";
+import { demoMode } from "../state/workspace";
 import { Box, Cloud, Plus } from "lucide-react";
 import { Button } from "../components/Button";
 import { Head } from "../components/Head";
@@ -11,6 +13,17 @@ import { Inventory } from "../features/runtime/Inventory";
 import { go, route } from "../state/navigation";
 
 export function Applications() {
+  return demoMode ? (
+    <DemoApplications />
+  ) : (
+    <>
+      <Head title="Applications" />
+      <ProjectBackend view="Site" />
+    </>
+  );
+}
+
+function DemoApplications() {
   const { p, projects, detail } = route();
   const a = p?.apps.find((x) => x.id === detail);
   if (detail && (!p || !a)) return <Empty title="Application unavailable" />;

@@ -1,7 +1,10 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { preview } from "vite";
-const server = await preview({ preview: { host: "127.0.0.1", port: 5193 } });
+const server = await preview({
+  mode: "demo",
+  preview: { host: "127.0.0.1", port: 5193 },
+});
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch();
 const errors = [];

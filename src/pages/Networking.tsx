@@ -1,3 +1,5 @@
+import { ProjectBackend } from "../live/ProjectBackend";
+import { demoMode } from "../state/workspace";
 import { Globe, Plus } from "lucide-react";
 import { Button } from "../components/Button";
 import { inspect } from "../components/dialogs/Dialog";
@@ -11,6 +13,17 @@ import { endpoint } from "../features/runtime/endpointEditor";
 import { go, route } from "../state/navigation";
 
 export function Networking() {
+  return demoMode ? (
+    <DemoNetworking />
+  ) : (
+    <>
+      <Head title="Networking" />
+      <ProjectBackend view="Site" />
+    </>
+  );
+}
+
+function DemoNetworking() {
   const { p, detail, projects } = route(),
     r = p?.routes.find((r) => r.host === detail);
   if (p && r) return <EndpointDetails p={p} r={r} />;

@@ -1,3 +1,4 @@
+import { request, type CreatedProject } from "../../api/client";
 import { Button } from "../../components/Button";
 import { Clipboard } from "../../components/Clipboard";
 import { confirmAction, show } from "../../components/dialogs/dialogState";
@@ -7,7 +8,8 @@ import type { Project } from "../../domain/types";
 import { ago } from "../../domain/values";
 import { go } from "../../state/navigation";
 import { audit, busy } from "../../state/operations";
-import { db } from "../../state/workspace";
+import { expireSession } from "../../state/ownerSession";
+import { db, demoMode, upsertProject } from "../../state/workspace";
 import { Logo } from "./Logo";
 
 function validate(name: string, p?: Project) {
@@ -21,19 +23,39 @@ function validate(name: string, p?: Project) {
 }
 
 export function newProject() {
+  let pending: { name: string; key: string } | undefined;
   show({
     title: "New project",
     fields: [
       { label: "Project name", placeholder: "My project" },
-      { label: "Owner", value: db.email, readonly: true },
+      ...(demoMode
+        ? [{ label: "Owner", value: db.email, readonly: true }]
+        : []),
     ],
     body: (
       <p>Start with an empty workspace. Add services when you need them.</p>
     ),
     submit: "Create project",
     run: (v) => {
-      const name = v["Project name"].trim(),
-        error = validate(name);
+      const name = v["Project name"].trim();
+      if (!demoMode) {
+        if (!name || [...name].length > 80) return "Use 1–80 characters.";
+        if (pending?.name !== name)
+          pending = { name, key: crypto.randomUUID() };
+        return request<CreatedProject>("/projects", {
+          method: "POST",
+          headers: { "idempotency-key": pending.key },
+          body: JSON.stringify({ name }),
+        })
+          .then(({ project }) => {
+            go("overview", upsertProject(project));
+          })
+          .catch((error: unknown) => {
+            expireSession(error);
+            throw error;
+          });
+      }
+      const error = validate(name);
       if (error) return error;
       const p = workspace(name);
       db.projects.unshift(p);
@@ -44,6 +66,15 @@ export function newProject() {
 }
 
 export function projectSettings(p: Project) {
+  if (!demoMode)
+    return (
+      <Panel title="Project details">
+        <Line icon={<Logo p={p} />} title={p.name} sub={p.id}>
+          <Clipboard text={p.id} />
+        </Line>
+        <Info rows={{ Created: new Date(p.created).toLocaleString() }} />
+      </Panel>
+    );
   return (
     <>
       <Panel title="Project details">

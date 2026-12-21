@@ -1,10 +1,12 @@
 import { Line } from "../../components/Panel";
 import { Status } from "../../components/Status";
 import type { Project } from "../../domain/types";
+import { demoMode } from "../../state/workspace";
 import { go } from "../../state/navigation";
 import { Logo } from "./Logo";
 
 export function projectStatus(p: Project) {
+  if (!demoMode) return "Active";
   const states = Object.values(p.caps);
   return p.archived
     ? "Archived"
@@ -32,7 +34,7 @@ export function ProjectLine({
       sub={p.routes[0]?.host || p.repo || "prj_" + p.id}
       onClick={() => go("overview", p)}
     >
-      {!compact && (
+      {demoMode && !compact && (
         <span className="dim optional">
           {p.apps.length} apps · {states.length} capabilities
         </span>
