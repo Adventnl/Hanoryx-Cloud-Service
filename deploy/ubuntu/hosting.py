@@ -30,11 +30,17 @@ def pull(image):
         sys.exit(4)
 
 
-def plan(image, port, raw, *, built=False):
+def imported_image(name, image):
+    return re.fullmatch(r"localhost/hx-import-[0-9a-f-]{36}:[0-9a-f]{40}", image) and (
+        image.split(":", 1)[0] == "localhost/hx-import-" + name.removeprefix("hx-app-")
+    )
+
+
+def plan(image, port, raw, *, built=False, imported=False):
     if built:
         if not re.fullmatch(r"localhost/hx-app-[0-9a-f-]{36}:[0-9a-f]{40}", image):
             raise ValueError("Invalid local build")
-    elif not re.fullmatch(r"(ghcr\.io|docker\.io)/[a-z0-9][a-z0-9._/-]{1,200}(:[\w.-]{1,128}|@sha256:[0-9a-f]{64})", image):
+    elif not imported and not re.fullmatch(r"(ghcr\.io|docker\.io)/[a-z0-9][a-z0-9._/-]{1,200}(:[\w.-]{1,128}|@sha256:[0-9a-f]{64})", image):
         raise ValueError("Expected a tagged image or digest")
     cfg = json.loads(raw) if raw else dict(kind="service", memory=512, ports=[],
                                          mount="/data", repository="", secrets=[])
@@ -173,7 +179,7 @@ def ready(name, cfg):
 
 
 def install(name, image, port, raw=None, *, local=None, bind=None, probe=None, pinned=None):
-    cfg, ports = plan(image, int(port), raw, built=bool(local))
+    cfg, ports = plan(image, int(port), raw, built=bool(local), imported=bool(pinned and imported_image(name, image)))
     recover(name)
     old = name + "-previous"
     previous = inspect_container(name)
@@ -290,7 +296,12 @@ def status(name, op):
         except (ValueError, subprocess.SubprocessError):
             pass
     if op == "check":
-        result["candidate"] = info["Image"] if cfg.get("recipe") else pull(source)
+        if cfg.get("recipe"):
+            result["candidate"] = info["Image"]
+        elif imported_image(name, source):
+            result["candidate"] = pod("image", "inspect", "--format", "{{.Id}}", source)
+        else:
+            result["candidate"] = pull(source)
     return result
 
 
@@ -336,13 +347,15 @@ def main(project, op, *params):
         return
     if op == "resolve":
         image, port, raw = params
-        cfg, _ = plan(image, int(port), raw)
+        imported = imported_image(name, image)
+        cfg, _ = plan(image, int(port), raw, imported=imported)
         current = inspect_container(name)
         if cfg.get("expected", "") != (current["Id"] if current else ""):
             sys.exit(3)
         if current and json.loads(current["Config"]["Labels"].get("hx.config", "{}")).get("recipe"):
             sys.exit(5)
-        print(json.dumps({"artifact": pull(image)}))
+        artifact = pod("image", "inspect", "--format", "{{.Id}}", image) if imported else pull(image)
+        print(json.dumps({"artifact": artifact}))
         return
     if op == "apply":
         image, port, raw, pinned = params

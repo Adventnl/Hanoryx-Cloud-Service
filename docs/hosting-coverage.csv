@@ -44,7 +44,7 @@ Workloads,Process configuration,gap,,,,,No verified live surface
 Workloads,Instance list,gap,,,,,No verified live surface
 Workloads,Instance detail,gap,,,,,No verified live surface
 Workloads,Resource limits,partial,#/:project/applications/workloads/:workload/configure,plan_app apply_app,"cpu, memory, grace, restart, probePath, port, ports, udp",Ubuntu runtime,"tests/onboarding.mjs (recording), tests/hosting.py"
-Workloads,Health probes,partial,#/:project/applications/workloads/:workload/configure,plan_app apply_app,"cpu, memory, grace, restart, probePath, port, ports, udp",Ubuntu runtime,"tests/onboarding.mjs (recording), tests/hosting.py"
+Workloads,Health probes,partial,#/:project/applications/workloads/:workload/configure,plan_app apply_app,"cpu, memory, grace, restart, probePath, port, ports, udp",Ubuntu runtime,"Musebase staging on Ubuntu, tests/hosting.py"
 Workloads,Scaling policies,gap,,,,,No verified live surface
 Workloads,Runtime lifecycle,partial,#/:project/applications/workloads/:workload,control_app,command,Ubuntu runtime,tests/onboarding.mjs (recording provider)
 Source,Connections,gap,,,,,No verified live surface
@@ -122,7 +122,7 @@ Edge and domains,Redirects and headers,gap,,,,,No verified live surface
 Volumes and files,Volume inventory,gap,,,,,No verified live surface
 Volumes and files,Create volume,gap,,,,,No verified live surface
 Volumes and files,Volume detail,gap,,,,,No verified live surface
-Volumes and files,Mounts,partial,#/:project/applications/workloads/:workload/configure,plan_app apply_app,"mount, configMount, chown",Ubuntu runtime,tests/hosting.py
+Volumes and files,Mounts,partial,#/:project/applications/workloads/:workload/configure,plan_app apply_app,"mount, configMount, chown",Ubuntu runtime,"Musebase staging on Ubuntu, tests/hosting.py"
 Volumes and files,Snapshots,gap,,,,,No verified live surface
 Volumes and files,Volume resize,gap,,,,,No verified live surface
 Volumes and files,Volume migration,gap,,,,,No verified live surface

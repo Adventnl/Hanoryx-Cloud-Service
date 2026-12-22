@@ -72,6 +72,20 @@ class HostingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             hosting.plan('example.invalid/app:1', 80, None)
 
+    def test_host_import_is_bound_to_target_and_skips_registry(self):
+        project = "22222222-2222-4222-8222-222222222222"
+        other = "11111111-1111-4111-8111-111111111111"
+        tag = f"localhost/hx-import-{project}:" + "a" * 40
+        with tempfile.TemporaryFile() as lock, patch.object(hosting, "open", return_value=lock, create=True), \
+             patch.object(hosting, "recover"), patch.object(hosting, "inspect_container", return_value=None), \
+             patch.object(hosting, "pod", return_value="a" * 64) as pod, \
+             patch.object(hosting, "pull") as pull, patch("builtins.print"):
+            hosting.main(project, "resolve", tag, "0", "")
+            pod.assert_called_once_with("image", "inspect", "--format", "{{.Id}}", tag)
+            pull.assert_not_called()
+            with self.assertRaises(ValueError):
+                hosting.main(other, "resolve", tag, "0", "")
+
     def test_github(self):
         with patch.object(repository, "fetch") as fetch:
             for repo in ["../example", "example/name?query", "owner/../../file", "https://example.com"]:
