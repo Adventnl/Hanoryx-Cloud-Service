@@ -35,11 +35,7 @@ def analyze(repo, paths, files):
     port = re.search(r'(?im)^\s*EXPOSE\s+(\d{1,5})\b', files.get('Dockerfile', ''))
     port = int(port[1]) if port and int(port[1]) <= 65535 else None
     kind, image = "web", ""
-    if repo == "stalwartlabs/stalwart":
-        kind, image, port, suggestions = "stalwart", "docker.io/stalwartlabs/stalwart:v1", 8080, []
-    elif repo == "protonmail/proton-bridge":
-        kind, port, suggestions = "bridge", None, []
-    elif "index.html" in paths and "Dockerfile" not in paths and "package.json" not in paths:
+    if "index.html" in paths and "Dockerfile" not in paths and "package.json" not in paths:
         kind = "site"
         evidence.append("index.html")
     elif not port and re.search(r'(?m)^worker:|\b(celery|bullmq|sidekiq)\b', text):

@@ -25,7 +25,7 @@ fn load(id: Uuid) -> Result<Site> {
         Err(_) => Err("Site directory unavailable"),
     }
 }
-fn mime(path: &str) -> Option<&'static str> {
+pub(super) fn mime(path: &str) -> Option<&'static str> {
     if path.len() > 160
         || path.split('/').any(|part| {
             part.is_empty()
@@ -43,6 +43,17 @@ fn mime(path: &str) -> Option<&'static str> {
         "css" => Some("text/css"),
         "json" => Some("application/json"),
         "svg" => Some("image/svg+xml"),
+        "ico" => Some("image/x-icon"),
+        "png" => Some("image/png"),
+        "jpg" | "jpeg" => Some("image/jpeg"),
+        "gif" => Some("image/gif"),
+        "webp" => Some("image/webp"),
+        "avif" => Some("image/avif"),
+        "woff2" => Some("font/woff2"),
+        "wasm" => Some("application/wasm"),
+        "pdf" => Some("application/pdf"),
+        "mp4" => Some("video/mp4"),
+        "bin" => Some("application/octet-stream"),
         "txt" => Some("text/plain"),
         _ => None,
     }
@@ -69,28 +80,54 @@ fn read_secret(id: Uuid, key: &str, version: u64) -> Result<String> {
         .map_err(|_| "Missing credential")?;
     credential(id, key, "decrypt", &enc)
 }
-pub(super) fn binding(id: Uuid, key: &str) -> Result<String> {
-    if key == "SITE_PASSWORD" || key.is_empty() || key.len() > 48 || !key.bytes().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == b'_') {
-        return Err("Invalid application secret name");
-    }
-    let site = load(id)?;
-    let version = site.secrets.get(key).ok_or("Save application secrets before deploying")?;
-    read_secret(id, key, *version)
+pub(super) fn versions(id: Uuid) -> Result<BTreeMap<String, u64>> {
+    Ok(load(id)?.secrets)
 }
-
+pub(super) fn versioned_binding(id: Uuid, key: &str, version: u64) -> Result<String> {
+    if key == "SITE_PASSWORD"
+        || !key
+            .bytes()
+            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
+    {
+        return Err("Invalid secret name");
+    }
+    read_secret(id, key, version)
+}
+fn asset(id: Uuid, rev: Uuid, path: &str) -> Result<Vec<u8>> {
+    if let Ok(files) = artifact(id, rev) {
+        return files
+            .get(path)
+            .map(|s| s.as_bytes().to_vec())
+            .ok_or("Missing asset");
+    }
+    uploads::asset(id, rev, path)
+}
 fn response(id: Uuid, site: &Site) -> Value {
-    json!({"active":site.active,"previous":site.previous,"updated":site.updated,"secrets":site.secrets,"url":format!("http://{id}.localhost:7483/"),"files":site.active.and_then(|rev|artifact(id,rev).ok()).map(|f|f.into_keys().collect::<Vec<_>>())})
+    json!({"active":site.active,"previous":site.previous,"updated":site.updated,"secrets":site.secrets,"url":format!("http://{id}.localhost:7483/"),"files":site.active.and_then(|rev|artifact(id,rev).ok()).map(|f|f.into_keys().collect::<Vec<_>>()).or_else(||site.active.and_then(|rev|uploads::paths(id,rev).ok()))})
 }
 pub fn handle(id: Uuid, action: Action, c: &Client) -> Result<Value> {
-    let _lock = CHANGE.lock().map_err(|_| "Restart runtime")?;
+    let _lock = resource_lock(id)?;
     let mut site = load(id)?;
     if matches!(action, Action::Web) {
         return Ok(response(id, &site));
     }
     let base = dir(id);
     fs::create_dir_all(&base).map_err(|_| "Site directory unavailable")?;
-    let check = matches!(action, Action::Deploy { .. } | Action::Rollback);
+    let check = matches!(
+        action,
+        Action::Deploy { .. } | Action::Rollback | Action::Publish { .. }
+    );
     match action {
+        Action::Upload { .. }
+        | Action::Uploads
+        | Action::DeleteArtifact { .. }
+        | Action::CancelUpload { .. } => {
+            return uploads::manage(id, action, site.active, site.previous);
+        }
+        Action::Publish { upload } => {
+            uploads::verify(id, upload, site.active)?;
+            site.previous = site.active.replace(upload);
+        }
         Action::SetSecret { name, value } => {
             if name.is_empty()
                 || name.len() > 48
@@ -159,7 +196,8 @@ pub fn handle(id: Uuid, action: Action, c: &Client) -> Result<Value> {
             .send()
             .map_err(|_| "Preview unavailable")?;
         if !r.status().is_success()
-            || r.text().ok().as_ref() != artifact(id, rev)?.get("index.html")
+            || r.bytes().map_err(|_| "Preview failed")?.as_ref()
+                != asset(id, rev, "index.html")?.as_slice()
         {
             return Err("Release health check failed");
         }
@@ -214,7 +252,7 @@ pub async fn serve(headers: HeaderMap, uri: Uri) -> Response {
             "/" => "index.html",
             p => p.strip_prefix('/')?,
         };
-        let content = artifact(id, revision).ok()?.remove(path)?;
+        let content = asset(id, revision, path).ok()?;
         Some(
             (
                 [

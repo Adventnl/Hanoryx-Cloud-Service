@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 dir=$(dirname "$0")
+if [[ ${1:-} == wiki-deploy ]]; then
+  shift
+  exec python3 "$dir/wiki-deploy.py" "$@"
+fi
 source "$dir/transport.sh"
 cli='sudo -n /opt/hanoryx-cloud/current/bin/hanoryx-cloud --token-file /etc/hanoryx-cloud/owner-token --json'
 case "${1:-}" in
@@ -39,7 +43,7 @@ case "${1:-}" in
   start|stop|restart) payload="{\"action\":\"control_app\",\"command\":\"$1\"}" ;;
   deploy) payload=$(node -e 'console.log(JSON.stringify({action:"install_app",image:process.argv[1],port:Number(process.argv[2]||0)}))' -- "${3:?Supply image}" "${4:-0}") ;;
   backend) payload=$(cat) ;;
-  *) echo 'hx onboard GITHUB_URL | projects | stalwart-login ID | create NAME | forward PORT | connect [--copy-token|--mail|PORT...] | mail [status|check|start|stop|restart] | deploy ID IMAGE [PORT] | status|check|start|stop|restart|backend ID'; exit 2 ;;
+  *) echo 'hx wiki-deploy [--browser-policy UUID] | wiki-codex ID | wiki-login ID | onboard GITHUB_URL | projects | stalwart-login ID | create NAME | forward PORT | connect [--copy-token|--mail|PORT...] | mail [status|check|start|stop|restart] | deploy ID IMAGE [PORT] | status|check|start|stop|restart|backend ID'; exit 2 ;;
 esac
 [[ ${2:-} =~ ^[0-9a-f-]{36}$ ]] || exit 2
 printf '%s' "$payload" | ssh "${ssh_args[@]}" "$target" "$cli backend $2"

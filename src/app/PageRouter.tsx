@@ -4,6 +4,7 @@ import { Head } from "../components/Head";
 import { Empty } from "../components/Panel";
 import { EventLog } from "../features/logs/EventLog";
 import { projectSettings } from "../features/projects/projectSettings";
+import { Workloads } from "../live/Workloads";
 import { Hosting } from "../live/Hosting";
 import { ProjectBackend } from "../live/ProjectBackend";
 import { demoMode } from "../state/workspace";
@@ -73,6 +74,13 @@ export function Page() {
         <Button onClick={() => go()}>All projects</Button>
       </Empty>
     );
+  if (
+    p &&
+    !demoMode &&
+    page === "applications" &&
+    route().detail === "workloads"
+  )
+    return <Workloads key={p.id + route().tab + route().section} p={p} />;
   if (p && hostingRoute()) return <Hosting key={p.id} p={p} />;
   if (!demoMode && page === "development")
     return <Empty title="No live session provider" />;

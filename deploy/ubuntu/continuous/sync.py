@@ -22,6 +22,11 @@ def route(cfg):
     raw = json.JSONDecoder().raw_decode(line.split("config=", 1)[1])[0]
     for rule in json.loads(raw)["ingress"]:
         if rule.get("hostname") == cfg["domain"] and rule["service"] == f'http://127.0.0.1:{cfg["bind"]}':
+            access = rule.get("originRequest", {}).get("access", {})
+            if cfg.get("readOnlyMcp") and not (
+                access.get("required") is True and access.get("teamName") and access.get("audTag")
+            ):
+                raise RuntimeError("Wiki tunnel route does not validate Cloudflare Access")
             return
     raise RuntimeError("No matching Cloudflare tunnel route")
 

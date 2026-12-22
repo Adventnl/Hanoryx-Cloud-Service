@@ -29,7 +29,7 @@ export async function request<T>(
 ): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set("x-hanoryx-request", "1");
-  if (options.body !== undefined)
+  if (options.body !== undefined && !headers.has("content-type"))
     headers.set("content-type", "application/json");
   const readOnly = retryRead || !options.method || options.method === "GET";
   let response: Response | undefined;

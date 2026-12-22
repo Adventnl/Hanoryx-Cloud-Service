@@ -1,5 +1,8 @@
 mod gateway;
 mod host;
+mod machine;
+mod resources;
+mod uploads;
 mod web;
 use axum::{
     Json, Router,
@@ -52,6 +55,43 @@ pub enum Service {
     Rest,
     Storage,
 }
+const CONTAINER_FIELDS: &str = include_str!("../../../src/live/container-fields.json");
+fn one() -> u8 {
+    1
+}
+fn grace() -> u8 {
+    5
+}
+fn restart() -> String {
+    "unless-stopped".into()
+}
+impl AppConfig {
+    fn validate(&self) -> Result<()> {
+        let registry: Value =
+            serde_json::from_str(CONTAINER_FIELDS).map_err(|_| "Invalid field registry")?;
+        let values = json!(self);
+        for (name, field) in registry["fields"].as_object().unwrap() {
+            if let Some(choices) = field["choices"].as_array()
+                && !choices.contains(&values[name])
+            {
+                return Err(
+                    "Unsupported container setting. Check memory, CPU, restart policy and stop grace period.",
+                );
+            }
+        }
+        if self.probe_path.len() > 160
+            || (!self.probe_path.is_empty()
+                && (!self.probe_path.starts_with('/')
+                    || !self
+                        .probe_path
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"/_-.".contains(&b))))
+        {
+            return Err("Use a simple HTTP readiness path beginning with /");
+        }
+        Ok(())
+    }
+}
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct AppConfig {
@@ -62,36 +102,139 @@ pub struct AppConfig {
     ports: Vec<u16>,
     secrets: Vec<String>,
     expected: String,
+    #[serde(default, rename = "configMount")]
+    config_mount: Option<String>,
+    #[serde(default)]
+    chown: bool,
+    #[serde(default)]
+    udp: Vec<u16>,
+    #[serde(default = "one")]
+    cpu: u8,
+    #[serde(default = "grace")]
+    grace: u8,
+    #[serde(default = "restart")]
+    restart: String,
+    #[serde(default, rename = "probePath")]
+    probe_path: String,
 }
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
     Activity,
+    Inventory,
+    BeginEnrollment,
+    Enroll {
+        nonce: Uuid,
+    },
+    Cordon {
+        host: Uuid,
+        enabled: bool,
+    },
+    Resources,
+    ContainerFields,
+    CreateEnvironment {
+        name: String,
+    },
+    CreateWorkload {
+        name: String,
+        environment: Uuid,
+        kind: resources::Kind,
+    },
+    Workload {
+        workload: Uuid,
+        request: Box<Action>,
+    },
+    PlanApp {
+        image: String,
+        port: u16,
+        config: AppConfig,
+    },
+    ApplyApp {
+        plan: Uuid,
+    },
+    Releases,
+    PromoteApp {
+        source: Uuid,
+        release: Uuid,
+        expected: String,
+    },
+    RevertApp {
+        release: Uuid,
+        expected: String,
+    },
+    Upload {
+        files: Vec<uploads::Asset>,
+        expected: Option<Uuid>,
+    },
+    Uploads,
+    DeleteArtifact {
+        upload: Uuid,
+    },
+    CancelUpload {
+        upload: Uuid,
+    },
+    Publish {
+        upload: Uuid,
+    },
     Hosting,
-    InspectRepo { repository: String, site: bool },
-    InstallApp { image: String, port: Option<u16>, config: Option<AppConfig> },
+    RuntimeLogs,
+    InspectRepo {
+        repository: String,
+        site: bool,
+    },
+    InstallApp {
+        image: String,
+        port: Option<u16>,
+        config: Option<AppConfig>,
+    },
     CheckUpdate,
-    ControlApp { command: String },
+    ControlApp {
+        command: String,
+    },
     Usage,
     Web,
-    SetSecret { name: String, value: String },
-    Deploy { files: web::Files },
+    SetSecret {
+        name: String,
+        value: String,
+    },
+    Deploy {
+        files: web::Files,
+    },
     Rollback,
     Unpublish,
     Status,
-    Enable { service: Service },
-    Start { service: Service },
-    Stop { service: Service },
-    Restart { service: Service },
-    Query { sql: String },
+    Enable {
+        service: Service,
+    },
+    Start {
+        service: Service,
+    },
+    Stop {
+        service: Service,
+    },
+    Restart {
+        service: Service,
+    },
+    Query {
+        sql: String,
+    },
     Tables,
     Policies,
     Users,
-    CreateUser { email: String, password: String },
-    DeleteUser { user: Uuid },
-    DeleteBucket { name: String },
+    CreateUser {
+        email: String,
+        password: String,
+    },
+    DeleteUser {
+        user: Uuid,
+    },
+    DeleteBucket {
+        name: String,
+    },
     Buckets,
-    CreateBucket { name: String },
+    CreateBucket {
+        name: String,
+    },
 }
 #[derive(Serialize, Deserialize)]
 struct Binding {
@@ -309,6 +452,43 @@ impl Binding {
     }
 }
 static CHANGE: Mutex<()> = Mutex::new(());
+// Bound lock storage while allowing independent site transfers in parallel.
+// Secret rotation and OCI cutover for the same target must never interleave.
+static RESOURCE_LOCKS: [Mutex<()>; 256] = [const { Mutex::new(()) }; 256];
+fn resource_lock(id: Uuid) -> Result<std::sync::MutexGuard<'static, ()>> {
+    RESOURCE_LOCKS[id.as_bytes()[0] as usize]
+        .lock()
+        .map_err(|_| "Resource lock unavailable")
+}
+fn hosting_command(id: Uuid) -> std::process::Command {
+    let mut cmd = std::process::Command::new("timeout");
+    cmd.args([
+        "-k",
+        "3",
+        "125",
+        "/opt/hanoryx-cloud/runtime/hosting.py",
+        &id.to_string(),
+    ]);
+    cmd
+}
+fn hosting_output(mut cmd: std::process::Command) -> Result<Value> {
+    let out = cmd.output().map_err(|_| "Hosting unavailable")?;
+    match out.status.code() {
+        Some(0) => serde_json::from_slice(&out.stdout).map_err(|_| "Invalid hosting response"),
+        Some(3) => Err("Deployment changed. Refresh before replacing it."),
+        Some(5) => {
+            Err("Continuous deployment controls this resource. Create a separate named workload.")
+        }
+        Some(6) => Err(
+            "Readiness failed. The candidate was removed. Check the image, HTTP path and startup time.",
+        ),
+        Some(7) => {
+            Err("Review the image, mounts, listener ranges, secret names and runtime policy.")
+        }
+        Some(4) => Err("Image unavailable. Check the registry, tag and Linux amd64 support."),
+        _ => Err("Hosting operation failed. Refresh status before retrying."),
+    }
+}
 fn dispatch(id: Uuid, a: Action) -> Result<Value> {
     use Action::*;
     let c = Client::builder()
@@ -317,6 +497,64 @@ fn dispatch(id: Uuid, a: Action) -> Result<Value> {
         .timeout(Duration::from_secs(10))
         .build()
         .unwrap();
+    if matches!(
+        a,
+        InstallApp { .. } | ApplyApp { .. } | Deploy { .. } | Publish { .. } | Enable { .. }
+    ) {
+        machine::placement()?;
+    }
+    match a {
+        PromoteApp { .. } => return Err("Choose a named target workload"),
+        ContainerFields => {
+            return serde_json::from_str(CONTAINER_FIELDS).map_err(|_| "Registry unavailable");
+        }
+        Inventory | BeginEnrollment | Enroll { .. } | Cordon { .. } => return machine::handle(a),
+        Workload { workload, request } => return resources::scoped(id, workload, *request),
+        Resources | CreateWorkload { .. } | CreateEnvironment { .. } => {
+            return resources::catalog(id, a);
+        }
+        InstallApp {
+            image,
+            port,
+            config,
+        } => {
+            // Existing CLI requests use the same provider plan and versioned bindings.
+            let config = config.unwrap_or_else(|| AppConfig {
+                kind: "service".into(),
+                memory: 512,
+                repository: String::new(),
+                mount: "/data".into(),
+                ports: vec![],
+                secrets: vec![],
+                expected: String::new(),
+                config_mount: None,
+                chown: false,
+                udp: vec![],
+                cpu: one(),
+                grace: grace(),
+                restart: restart(),
+                probe_path: String::new(),
+            });
+            let saved = resources::release(
+                id,
+                PlanApp {
+                    image,
+                    port: port.unwrap_or(0),
+                    config,
+                },
+            )?;
+            let plan =
+                serde_json::from_value(saved["id"].clone()).map_err(|_| "Plan unavailable")?;
+            return dispatch(id, ApplyApp { plan });
+        }
+        PlanApp { .. } | ApplyApp { .. } | Releases | RevertApp { .. } => {
+            return resources::release(id, a);
+        }
+        Upload { .. } | Uploads | DeleteArtifact { .. } | CancelUpload { .. } | Publish { .. } => {
+            return web::handle(id, a, &c);
+        }
+        _ => (),
+    }
     let _lock = if matches!(
         a,
         Enable { .. } | Start { .. } | Stop { .. } | Restart { .. }
@@ -336,44 +574,35 @@ fn dispatch(id: Uuid, a: Action) -> Result<Value> {
             return Err("Enter a public GitHub owner/repository");
         }
         let mut cmd = std::process::Command::new("timeout");
-        cmd.args(["-k", "2", "40", "/opt/hanoryx-cloud/runtime/repository.py", repository, if *site { "site" } else { "inspect" }]);
+        cmd.args([
+            "-k",
+            "2",
+            "40",
+            "/opt/hanoryx-cloud/runtime/repository.py",
+            repository,
+            if *site { "site" } else { "inspect" },
+        ]);
         let raw = host::run(cmd, "").map_err(|_| "Cannot inspect this public repository. Check the URL or supply an image or files manually.")?;
         return serde_json::from_str(&raw).map_err(|_| "Invalid repository response");
     }
-    if matches!(a, Hosting | InstallApp { .. } | CheckUpdate | ControlApp { .. }) {
-        let mut cmd = std::process::Command::new("timeout");
-        cmd.args(["-k", "3", "125", "/opt/hanoryx-cloud/runtime/hosting.py", &id.to_string()]);
+    if matches!(a, Hosting | RuntimeLogs | CheckUpdate | ControlApp { .. }) {
+        let mut cmd = hosting_command(id);
         match &a {
-            Hosting => { cmd.arg("status"); }
-            CheckUpdate => { cmd.arg("check"); }
-            InstallApp { image, port, config } => {
-                if image.len() > 350 || json!(config).to_string().len() > 4096 {
-                    return Err("Application configuration too large");
-                }
-                cmd.args(["install", image, &port.unwrap_or(0).to_string()]);
-                if let Some(plan) = config {
-                    cmd.arg(json!(plan).to_string());
-                    for key in &plan.secrets {
-                        cmd.env(format!("HX_BIND_{key}"), web::binding(id, key)?);
-                    }
-                }
+            RuntimeLogs => {
+                cmd.arg("logs");
+            }
+            Hosting => {
+                cmd.arg("status");
+            }
+            CheckUpdate => {
+                cmd.arg("check");
             }
             ControlApp { command } if matches!(command.as_str(), "start" | "stop" | "restart") => {
                 cmd.arg(command);
             }
             _ => return Err("Unsupported app command"),
         }
-        let out = cmd.output().map_err(|_| "Hosting unavailable")?;
-        if out.status.code() == Some(3) {
-            return Err("Deployment changed. Refresh before replacing it.");
-        }
-        if out.status.code() == Some(4) {
-            return Err("Image unavailable. Check the registry, tag and Linux amd64 support.");
-        }
-        if !out.status.success() {
-            return Err("Hosting operation failed. Refresh status before retrying.");
-        }
-        return serde_json::from_slice(&out.stdout).map_err(|_| "Invalid hosting response");
+        return hosting_output(cmd);
     }
     if matches!(a, Usage) {
         return host::usage(id);
@@ -392,8 +621,38 @@ fn dispatch(id: Uuid, a: Action) -> Result<Value> {
         Binding::load(id)?
     };
     match a {
-        Web | SetSecret { .. } | Deploy { .. } | Rollback | Unpublish => unreachable!(),
-        InspectRepo { .. } | Hosting | InstallApp { .. } | CheckUpdate | ControlApp { .. } | Usage | Activity => return Err("Request history through the control plane"),
+        ContainerFields
+        | Inventory
+        | BeginEnrollment
+        | Enroll { .. }
+        | Cordon { .. }
+        | Resources
+        | CreateWorkload { .. }
+        | CreateEnvironment { .. }
+        | Workload { .. }
+        | PlanApp { .. }
+        | ApplyApp { .. }
+        | Releases
+        | PromoteApp { .. }
+        | RevertApp { .. }
+        | Upload { .. }
+        | Uploads
+        | DeleteArtifact { .. }
+        | CancelUpload { .. }
+        | Publish { .. }
+        | Web
+        | SetSecret { .. }
+        | Deploy { .. }
+        | Rollback
+        | Unpublish => unreachable!(),
+        InspectRepo { .. }
+        | Hosting
+        | RuntimeLogs
+        | InstallApp { .. }
+        | CheckUpdate
+        | ControlApp { .. }
+        | Usage
+        | Activity => return Err("Request history through the control plane"),
         Status => (),
         Enable { service } => host::provision(&mut b, service, &c)?,
         Start { service } | Stop { service } | Restart { service } => {
@@ -470,6 +729,23 @@ fn dispatch(id: Uuid, a: Action) -> Result<Value> {
     }
     Ok(b.status(&c))
 }
+async fn receipt(
+    State(key): State<Arc<String>>,
+    Path((project, job)): Path<(Uuid, Uuid)>,
+    headers: HeaderMap,
+) -> StatusCode {
+    if !headers
+        .get("authorization")
+        .is_some_and(|v| bool::from(v.as_bytes().ct_eq(format!("Bearer {key}").as_bytes())))
+    {
+        return StatusCode::UNAUTHORIZED;
+    }
+    match fs::read_to_string(format!("receipts/{project}/{job}")).as_deref() {
+        Ok("completed") => StatusCode::OK,
+        Ok("failed") => StatusCode::CONFLICT,
+        _ => StatusCode::NOT_FOUND,
+    }
+}
 async fn manage(
     State(key): State<Arc<String>>,
     Path(id): Path<Uuid>,
@@ -482,9 +758,30 @@ async fn manage(
     {
         return (StatusCode::UNAUTHORIZED, Json(json!({})));
     }
-    match tokio::task::spawn_blocking(move || dispatch(id, a))
-        .await
-        .unwrap_or(Err("Host operation interrupted"))
+    let job = headers
+        .get("x-operation-id")
+        .and_then(|v| v.to_str().ok()?.parse::<Uuid>().ok());
+    match tokio::task::spawn_blocking(move || {
+        let result = dispatch(id, a);
+        if let Some(job) = job {
+            let outcome = if result
+                .as_ref()
+                .is_ok_and(|v| v.get("query_error").is_none())
+            {
+                "completed"
+            } else {
+                "failed"
+            };
+            if fs::create_dir_all(format!("receipts/{id}")).is_err()
+                || atomic(&format!("receipts/{id}/{job}"), outcome.as_bytes()).is_err()
+            {
+                eprintln!("Unable to record outcome of {job}");
+            }
+        }
+        result
+    })
+    .await
+    .unwrap_or(Err("Host operation interrupted"))
     {
         Ok(v) => (StatusCode::OK, Json(v)),
         Err(message) => (
@@ -493,12 +790,64 @@ async fn manage(
         ),
     }
 }
+async fn chunk(
+    State(key): State<Arc<String>>,
+    Path((project, id, upload, file, offset)): Path<(Uuid, Uuid, Uuid, usize, u64)>,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> (StatusCode, Json<Value>) {
+    if !headers
+        .get("authorization")
+        .is_some_and(|v| bool::from(v.as_bytes().ct_eq(format!("Bearer {key}").as_bytes())))
+    {
+        return (StatusCode::UNAUTHORIZED, Json(json!({})));
+    }
+    match tokio::task::spawn_blocking(move || {
+        uploads::append(project, id, upload, file, offset, &body)
+    })
+    .await
+    .unwrap_or(Err("Chunk interrupted"))
+    {
+        Ok(data) => (StatusCode::OK, Json(data)),
+        Err(message) => (
+            StatusCode::CONFLICT,
+            Json(json!({"error":{"message":message}})),
+        ),
+    }
+}
 pub async fn serve(token: String) -> std::io::Result<()> {
     let api = Router::new()
         .route("/{id}", post(manage))
+        .route("/{project}/receipt/{job}", axum::routing::get(receipt))
+        .route(
+            "/{project}/uploads/{id}/{upload}/{file}/{offset}",
+            axum::routing::put(chunk).layer(DefaultBodyLimit::max(1048576)),
+        )
         .layer(DefaultBodyLimit::max(2_000_000))
         .with_state(Arc::new(token));
     tokio::task::spawn_blocking(host::resume);
+    tokio::task::spawn_blocking(|| {
+        let Ok(entries) = fs::read_dir(".") else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            if let Some(id) = name
+                .to_str()
+                .and_then(|v| v.strip_prefix("hx-app-"))
+                .and_then(|v| v.strip_suffix(".cutover"))
+                .and_then(|v| v.parse::<Uuid>().ok())
+            {
+                if !hosting_command(id)
+                    .arg("recover")
+                    .output()
+                    .is_ok_and(|o| o.status.success())
+                {
+                    eprintln!("Check interrupted cutover for {id}");
+                }
+            }
+        }
+    });
     let admin = tokio::net::TcpListener::bind("127.0.0.1:7482").await?;
     let data = tokio::net::TcpListener::bind("127.0.0.1:7481").await?;
     let sites = tokio::net::TcpListener::bind("127.0.0.1:7483").await?;
@@ -516,4 +865,60 @@ pub async fn serve(token: String) -> std::io::Result<()> {
         async { axum::serve(data, gateway::routes()).await }
     )?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn config() -> AppConfig {
+        serde_json::from_value(json!({
+            "kind":"service","memory":512,"repository":"","mount":"/data",
+            "ports":[],"secrets":[],"expected":""
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn legacy_config_gets_registry_defaults() {
+        let cfg = config();
+        cfg.validate().unwrap();
+        let values = json!(cfg);
+        let registry: Value = serde_json::from_str(CONTAINER_FIELDS).unwrap();
+        for (name, definition) in registry["fields"].as_object().unwrap() {
+            assert_eq!(values[name], definition["default"], "{name}");
+        }
+    }
+
+    #[test]
+    fn reject_invalid_settings_before_image_resolution() {
+        let mut cfg = config();
+        cfg.cpu = 0;
+        assert!(cfg.validate().is_err());
+        cfg.cpu = 2;
+        cfg.probe_path = "/status?token=example".into();
+        assert!(cfg.validate().is_err());
+        cfg.probe_path = "/healthz/live".into();
+        cfg.validate().unwrap();
+        let mut unknown = json!(cfg);
+        unknown["privileged"] = json!(true);
+        assert!(serde_json::from_value::<AppConfig>(unknown).is_err());
+    }
+
+    #[test]
+    fn static_path_policy() {
+        assert_eq!(web::mime("nested/image.png"), Some("image/png"));
+        for bad in [
+            "../a.js",
+            "/root.html",
+            "a//b.js",
+            ".env",
+            "x/.a.png",
+            "a\\b.js",
+            "api.php",
+            "x%2Findex.html",
+        ] {
+            assert_eq!(web::mime(bad), None);
+        }
+    }
 }

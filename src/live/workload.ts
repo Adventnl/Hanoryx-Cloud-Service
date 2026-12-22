@@ -5,8 +5,6 @@ export const names = {
   web: "Web app or API",
   worker: "Background worker",
   service: "Custom container",
-  mail: "Mail relay",
-  stalwart: "Stalwart Mail Server",
   site: "Static site",
   backend: "Managed backend",
   bridge: "Proton Mail Bridge",
@@ -74,10 +72,18 @@ export type App = {
     repository: string;
     domain?: string;
     mount: string;
+    configMount?: string;
+    chown?: boolean;
+    udp?: number[];
+    cpu?: number;
+    grace?: number;
+    restart?: string;
+    probePath?: string;
     ports: number[];
     secrets: string[];
   };
   mounts?: { path: string; bytes: number }[];
+  datagrams?: { internal: number; host?: string }[];
   endpoints?: { host?: string; internal: number; listening: boolean }[];
 };
 
@@ -109,7 +115,7 @@ export function repository(value: string) {
 }
 export function privatePorts(input: string, kind: Kind) {
   if (kind === "worker") return [];
-  if (kind === "stalwart") return [8080];
+
   if (!input.trim() && kind !== "web") return [];
   const ports = input.split(",").map((p) => p.trim());
   if (
@@ -132,10 +138,6 @@ export function dependencies(selected: Service[]) {
       (key === "auth" && selected.includes("storage")),
   );
 }
-export const stalwartImage = "docker.io/stalwartlabs/stalwart:v1";
-export function isStalwart(image: string) {
-  return /^docker\.io\/stalwartlabs\/stalwart[:@]/.test(image);
-}
 export function checkImage(image: string) {
   if (
     !/^(ghcr\.io|docker\.io)\/[a-z0-9][a-z0-9._/-]{1,200}(:[\w.-]{1,128}|@sha256:[0-9a-f]{64})$/.test(
@@ -145,4 +147,24 @@ export function checkImage(image: string) {
     throw Error(
       "Supply a tagged or digest-pinned public image from ghcr.io or docker.io.",
     );
+}
+
+export type Plan = {
+  id: string;
+  image: string;
+  created: number;
+  artifact: string;
+  bindings: Record<string, number>;
+  config: NonNullable<App["config"]>;
+  port: number;
+};
+export function scoped<T>(
+  p: Project,
+  workload: string | undefined,
+  action: string,
+  params: Record<string, unknown> = {},
+) {
+  return workload && workload !== p.id
+    ? call<T>(p, "workload", { workload, request: { action, ...params } })
+    : call<T>(p, action, params);
 }

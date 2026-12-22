@@ -1,4 +1,4 @@
-import { ProjectBackend } from "../live/ProjectBackend";
+import { Server } from "../live/Server";
 import { demoMode } from "../state/workspace";
 import { useState } from "react";
 import { Head } from "../components/Head";
@@ -10,14 +10,7 @@ import { HostResources } from "../features/host/HostResources";
 import { HostServices } from "../features/host/HostServices";
 
 export function Host() {
-  return demoMode ? (
-    <DemoHost />
-  ) : (
-    <>
-      <Head title="Server" />
-      <ProjectBackend view="Disks" />
-    </>
-  );
+  return demoMode ? <DemoHost /> : <Server />;
 }
 
 function DemoHost() {

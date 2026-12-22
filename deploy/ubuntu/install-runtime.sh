@@ -16,6 +16,7 @@ if ! test -e /etc/hanoryx-cloud/runtime-token; then
 fi
 install -m0400 -o "$user" /etc/hanoryx-cloud/runtime-token "$home/runtime-token"
 install -m0644 hanoryx-runtime.service "$home/.config/systemd/user/"
+install -m0755 hosting.py repository.py /opt/hanoryx-cloud/runtime/
 install -m0755 "$bin" /opt/hanoryx-cloud/runtime/new
 mv -T /opt/hanoryx-cloud/runtime/{new,hanoryx-cloud}
 cd /tmp

@@ -23,6 +23,7 @@ import { render } from "../state/workspace";
 import { expireSession } from "../state/ownerSession";
 import { Charts, Events } from "./Traffic";
 import { Backend } from "./Backend";
+import { RuntimeLogs } from "./RuntimeLogs";
 import { Onboarding } from "./Onboarding";
 import { call, names, services, type App, type Service } from "./workload";
 import type { Site } from "./Website";
@@ -183,7 +184,12 @@ export function Hosting({ p }: { p: Project }) {
               </p>
             </div>
 
-            <div>{retry}</div>
+            <div className="actions">
+              {retry}
+              <Button onClick={() => go("applications", p, "workloads")}>
+                Workloads
+              </Button>
+            </div>
           </Panel>
         ) : (
           <p role="status">Checking services…</p>
@@ -193,8 +199,6 @@ export function Hosting({ p }: { p: Project }) {
   const { app, runtime, site, time } = snapshot;
   const bridge = p.bridge || app.imap !== undefined,
     kind = bridge ? "bridge" : app.config?.kind;
-  const stalwart = kind === "stalwart",
-    mail = stalwart || bridge || kind === "mail";
   const hasSite = !!(
     site.active ||
     site.previous ||
@@ -226,7 +230,7 @@ export function Hosting({ p }: { p: Project }) {
     </Button>
   );
   const nav = Object.keys(sections).filter((k) => {
-    if (k === "bindings") return !mail || hasServices;
+    if (k === "bindings") return !bridge || hasServices;
     if (k === "repository") return !bridge;
     if (k === "networking") return kind !== "worker" || hasSite;
     return true;
@@ -269,15 +273,22 @@ export function Hosting({ p }: { p: Project }) {
           </Line>
         </>
       )}
+      {app.datagrams?.map((e) => (
+        <Line
+          key={"udp" + e.internal}
+          title={"UDP " + e.internal + " · 127.0.0.1:" + (e.host || "—")}
+          sub="Reachability unverified"
+        />
+      ))}
       {app.endpoints?.map(({ host, internal, listening }, i) => (
         <Line
           key={internal}
           title={
             host
-              ? (stalwart || (kind === "web" && i === 0) ? "http://" : "") +
+              ? (kind === "web" && i === 0 ? "http://" : "") +
                 "127.0.0.1:" +
                 host +
-                (stalwart ? "/admin" : "")
+                (app.setup ? "/admin" : "")
               : "Port unavailable"
           }
           sub={
@@ -293,12 +304,15 @@ export function Hosting({ p }: { p: Project }) {
           <Status value={listening ? "Listening" : "Unavailable"} />
         </Line>
       ))}
-      {app.name && !bridge && !app.endpoints?.length && (
-        <Line
-          title="No inbound ports"
-          sub="This container has no published URL."
-        />
-      )}
+      {app.name &&
+        !bridge &&
+        !app.endpoints?.length &&
+        !app.datagrams?.length && (
+          <Line
+            title="No inbound ports"
+            sub="This container has no published URL."
+          />
+        )}
       {site.active && (
         <Line title="Private site" sub={site.url}>
           <a className="btn" href={site.url} rel="noreferrer" target="_blank">
@@ -436,11 +450,14 @@ export function Hosting({ p }: { p: Project }) {
         title={
           tab === "overview"
             ? p.name
-            : mail && tab === "networking"
+            : bridge && tab === "networking"
               ? "Connections"
               : sections[tab]
         }
       >
+        <Button onClick={() => go("applications", p, "workloads")}>
+          Workloads
+        </Button>
         {retry}
         {!bridge && (!app.name ? add : edit)}
       </Head>
@@ -451,7 +468,7 @@ export function Hosting({ p }: { p: Project }) {
             aria-current={tab === k ? "page" : undefined}
             onClick={() => navigate(k)}
           >
-            {mail && k === "networking" ? "Connections" : sections[k]}
+            {bridge && k === "networking" ? "Connections" : sections[k]}
           </button>
         ))}
       </nav>
@@ -494,22 +511,17 @@ export function Hosting({ p }: { p: Project }) {
               <div className="split">
                 <div className="stack">
                   {app.name && (
-                    <Panel
-                      title={
-                        bridge
-                          ? "Proton Mail Bridge"
-                          : stalwart
-                            ? "Stalwart Mail Server"
-                            : "Runtime"
-                      }
-                    >
+                    <Panel title={bridge ? "Proton Mail Bridge" : "Runtime"}>
                       <Line
-                        icon={mail ? <Mail /> : <Box />}
+                        icon={bridge ? <Mail /> : <Box />}
                         title={bridge ? "Package " + app.version : app.name}
                         sub={
                           bridge
                             ? "Managed systemd service"
-                            : app.config?.memory + " MiB · 1 CPU · Podman"
+                            : app.config?.memory +
+                              " MiB · " +
+                              (app.config?.cpu ?? 1) +
+                              " CPU · Podman"
                         }
                       />
                       <Line
@@ -569,7 +581,7 @@ export function Hosting({ p }: { p: Project }) {
                 </div>
                 <div className="stack">
                   {(app.name || site.active) && (
-                    <Panel title={mail ? "Connections" : "Access"}>
+                    <Panel title={bridge ? "Connections" : "Access"}>
                       {endpoints}
                       {bridge && (
                         <p className="pad">
@@ -577,7 +589,7 @@ export function Hosting({ p }: { p: Project }) {
                           tunnel.
                         </p>
                       )}
-                      {stalwart && app.setup && (
+                      {app.setup && (
                         <Line
                           title="Setup required"
                           sub="Open the private Stalwart wizard to configure mail."
@@ -612,14 +624,23 @@ export function Hosting({ p }: { p: Project }) {
         {tab === "deployments" && (
           <>
             {app.name && release}
-            {!bridge && (hasSite || (!mail && !app.name)) && (
+            {!bridge && (hasSite || !app.name) && (
               <>
                 <Panel
                   title="Private site"
                   action={
-                    <Button onClick={() => start("site")}>
-                      {hasSite ? "New release" : "Deploy site"}
-                    </Button>
+                    <div className="actions">
+                      <Button
+                        onClick={() =>
+                          go("applications", p, "workloads", p.id, "uploads")
+                        }
+                      >
+                        Upload folder
+                      </Button>
+                      <Button onClick={() => start("site")}>
+                        {hasSite ? "New release" : "Deploy site"}
+                      </Button>
+                    </div>
                   }
                 >
                   <Line
@@ -637,7 +658,7 @@ export function Hosting({ p }: { p: Project }) {
         )}
         {tab === "networking" && (
           <>
-            <Panel title={mail ? "Mail connections" : "Domains & routes"}>
+            <Panel title={bridge ? "Mail connections" : "Domains & routes"}>
               {endpoints}
               {!app.name && !site.active && (
                 <Line title="No active endpoints" />
@@ -650,7 +671,7 @@ export function Hosting({ p }: { p: Project }) {
                     : "Endpoints are private. Public domains and DNS are not managed here."}
               </p>
             </Panel>
-            {stalwart && app.setup && (
+            {app.setup && (
               <Panel title="Stalwart setup">
                 <Line
                   title="1. Forward the admin port"
@@ -726,6 +747,7 @@ export function Hosting({ p }: { p: Project }) {
               )}
               {endpoints}
             </Panel>
+            {app.name && !bridge && <RuntimeLogs p={p} />}
             {app.traffic && <Events data={app.traffic} />}
             {builds}
             <h2>Management events</h2>
@@ -749,16 +771,12 @@ export function Hosting({ p }: { p: Project }) {
                 title={
                   bridge
                     ? "Bridge-generated credentials"
-                    : stalwart
-                      ? "Stalwart administrator"
-                      : "Container isolation"
+                    : "Container isolation"
                 }
                 sub={
                   bridge
                     ? "Use the local Bridge password in your mail client."
-                    : stalwart
-                      ? "Retrieve temporary credentials over SSH. Save the permanent password in the wizard."
-                      : "Rootless Podman · no new privileges · NET_BIND_SERVICE only"
+                    : "Rootless Podman · no new privileges · NET_BIND_SERVICE only"
                 }
               />
             )}
@@ -779,7 +797,7 @@ export function Hosting({ p }: { p: Project }) {
                 }
               />
             )}
-            {(!mail || hasSite) && (
+            {(!bridge || hasSite) && (
               <Line title="Manage secrets" onClick={() => go("secrets", p)} />
             )}
             {runtime.services.auth && (
@@ -861,8 +879,8 @@ export function Hosting({ p }: { p: Project }) {
               {!bridge && (
                 <Line
                   title="New application"
-                  sub="One container per project. Review any replacement before deployment."
-                  onClick={() => start()}
+                  sub="Create a separate workload with independent configuration."
+                  onClick={() => go("applications", p, "workloads", "create")}
                 />
               )}
             </Panel>

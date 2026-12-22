@@ -48,6 +48,10 @@ pub async fn serve(
         .route("/projects", get(projects).post(create))
         .route("/operations/{id}", get(operation))
         .route(
+            "/projects/{project}/uploads/{id}/{upload}/{file}/{offset}",
+            axum::routing::put(chunk).layer(DefaultBodyLimit::max(1048576)),
+        )
+        .route(
             "/projects/{id}/backend",
             post(backend).layer(DefaultBodyLimit::max(2_000_000)),
         )
@@ -278,13 +282,46 @@ async fn create(
     ))
 }
 
+// Asking the runtime for an outcome is safe even after a connection loss.
+// A missing receipt is ambiguous, so never repeat the mutation automatically.
+async fn reconcile(app: &App, id: Uuid) -> Result<Option<serde_json::Value>, Failure> {
+    let Some(row) = app.store.job(id)? else {
+        return Ok(None);
+    };
+    if row["status"] == "unknown"
+        && let Some(token) = &app.runtime
+    {
+        let project = row["project_id"].as_str().ok_or_else(Failure::not_found)?;
+        let client = reqwest::Client::builder()
+            .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(std::time::Duration::from_secs(3))
+            .build()
+            .unwrap();
+        if let Ok(r) = client
+            .get(format!("http://127.0.0.1:7482/{project}/receipt/{id}"))
+            .bearer_auth(token)
+            .send()
+            .await
+        {
+            let status = match r.status() {
+                StatusCode::OK => "completed",
+                StatusCode::CONFLICT => "failed",
+                _ => return Ok(Some(row)),
+            };
+            app.store.finish(id, status)?;
+            return Ok(app.store.job(id)?);
+        }
+    }
+    Ok(Some(row))
+}
 async fn operation(
     State(app): State<Arc<App>>,
     headers: HeaderMap,
     Path(id): Path<Uuid>,
 ) -> Result<impl IntoResponse, Failure> {
     authorize(&app, &headers)?;
-    if let Some(job) = app.store.job(id)? {
+    if let Some(job) = reconcile(&app, id).await? {
         return Ok(Json(job));
     }
     Ok(Json(json!(
@@ -350,6 +387,47 @@ impl From<StoreError> for Failure {
     }
 }
 
+async fn chunk(
+    State(app): State<Arc<App>>,
+    headers: HeaderMap,
+    Path((project, id, upload, file, offset)): Path<(Uuid, Uuid, Uuid, usize, u64)>,
+    body: axum::body::Bytes,
+) -> Result<Response, Failure> {
+    authorize(&app, &headers)?;
+    if !app.store.exists(project)? {
+        return Err(Failure::not_found());
+    }
+    let unavailable = || {
+        Failure(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "unavailable",
+            "Check the runtime and resume your upload.",
+        )
+    };
+    let token = app.runtime.as_ref().ok_or_else(unavailable)?;
+    let client = reqwest::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(std::time::Duration::from_secs(30))
+        .build()
+        .map_err(|_| unavailable())?;
+    let response = client
+        .put(format!(
+            "http://127.0.0.1:7482/{project}/uploads/{id}/{upload}/{file}/{offset}"
+        ))
+        .bearer_auth(token)
+        .body(body)
+        .send()
+        .await
+        .map_err(|_| unavailable())?;
+    let status = response.status();
+    let data = response
+        .json::<serde_json::Value>()
+        .await
+        .map_err(|_| unavailable())?;
+    Ok((status, Json(data)).into_response())
+}
+
 async fn backend(
     State(app): State<Arc<App>>,
     axum::Extension(request): axum::Extension<Uuid>,
@@ -377,9 +455,19 @@ async fn backend(
         ));
     };
     let value = json!(action);
+    let operation = match &action {
+        Action::Workload { request, .. } => request.as_ref(),
+        other => other,
+    };
     let job = if matches!(
-        action,
-        Action::Usage
+        operation,
+        Action::ContainerFields
+            | Action::Inventory
+            | Action::Resources
+            | Action::Releases
+            | Action::Uploads
+            | Action::Usage
+            | Action::RuntimeLogs
             | Action::Hosting
             | Action::InspectRepo { .. }
             | Action::Web
@@ -401,18 +489,30 @@ async fn backend(
         use hmac::{Hmac, Mac};
         let mut mac = Hmac::<Sha256>::new_from_slice(&app.owner).unwrap();
         mac.update(value.to_string().as_bytes());
+        let workload = value["workload"].as_str();
+        let value = if value["action"] == "workload" {
+            &value["request"]
+        } else {
+            &value
+        };
         let kind = format!(
             "{} {}",
             value["action"].as_str().unwrap(),
-            value["service"].as_str().or_else(|| value["command"].as_str()).unwrap_or("")
+            value["service"]
+                .as_str()
+                .or_else(|| value["command"]
+                    .as_str()
+                    .filter(|s| matches!(*s, "start" | "stop" | "restart")))
+                .unwrap_or("")
         )
         .trim()
         .to_owned();
+        let kind = workload.map(|id| format!("{kind} · {id}")).unwrap_or(kind);
         let (job, fresh) =
             app.store
                 .begin_job(id, request, key, &mac.finalize().into_bytes(), &kind)?;
         if !fresh {
-            let op = app.store.job(job)?.ok_or_else(Failure::not_found)?;
+            let op = reconcile(&app, job).await?.ok_or_else(Failure::not_found)?;
             let code = match op["status"].as_str() {
                 Some("completed") => StatusCode::OK,
                 Some("running") => StatusCode::ACCEPTED,
@@ -429,12 +529,13 @@ async fn backend(
             .timeout(std::time::Duration::from_secs(140))
             .build()
             .unwrap();
-        let reply = client
+        let mut request = client
             .post(format!("http://127.0.0.1:7482/{id}"))
-            .bearer_auth(token)
-            .json(&value)
-            .send()
-            .await;
+            .bearer_auth(token);
+        if let Some(job) = job {
+            request = request.header("x-operation-id", job.to_string());
+        }
+        let reply = request.json(&value).send().await;
         let (status, data) = match reply {
             Ok(r) => {
                 let status = r.status();

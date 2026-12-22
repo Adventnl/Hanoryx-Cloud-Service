@@ -1,0 +1,241 @@
+area,surface,status,route or shared entry,actions,fields or limits,target,evidence or gap
+Workspace,Overview,existing,#/all/overview,projects,name,control,tests/live.mjs
+Workspace,Projects,existing,#/all/projects,projects GET POST,name,control,tests/live.mjs
+Workspace,Project creation,existing,#/all/projects,projects GET POST,name,control,tests/live.mjs
+Workspace,Project templates,gap,,,,,No verified live surface
+Workspace,Project import,gap,,,,,No verified live surface
+Workspace,Environments,local,#/:project/applications/workloads,resources,"project, environment, id, kind, name",Ubuntu runtime,tests/resources.mjs
+Workspace,Environment creation,local,#/:project/applications/workloads/environment,create_environment,name,Ubuntu runtime,tests/resources.mjs
+Workspace,Environment promotion,partial,#/:project/applications/workloads/:workload/releases,releases revert_app promote_app apply_app,"release, source, expected, bindings, artifact",Ubuntu runtime,tests/resources.mjs (Podman simulated)
+Workspace,Resource search,partial,#/:project/applications/workloads,resources,workload name filter,Ubuntu runtime,unverified
+Workspace,Resource graph,gap,,,,,No verified live surface
+Workspace,Quotas,gap,,,,,No verified live surface
+Workspace,Workspace settings,gap,,,,,No verified live surface
+Hosts,Fleet overview,gap,,,,,No verified live surface
+Hosts,Enrollment,partial,#/all/host/Enrollment,inventory begin_enrollment enroll,"fingerprint, nonce, expires",Ubuntu runtime,Ubuntu required
+Hosts,Host inventory,partial,#/all/host/Inventory,inventory,"hostname, OS, kernel, architecture",Ubuntu runtime,Ubuntu required
+Hosts,Host details,gap,,,,,No verified live surface
+Hosts,Hardware,partial,#/all/host/Hardware,inventory,"cpu, memory, arch",Ubuntu runtime,tests/resources.mjs (local hardware view)
+Hosts,Network interfaces,partial,#/all/host/Network%20interfaces,inventory,ip address,Ubuntu runtime,Ubuntu required
+Hosts,Disk inventory,partial,#/all/host/Disks,inventory,df,Ubuntu runtime,Ubuntu required
+Hosts,Runtime inventory,partial,#/all/host/Inventory,inventory,podman version,Ubuntu runtime,Ubuntu required
+Hosts,Diagnostics,gap,,,,,No verified live surface
+Hosts,Host maintenance,partial,#/all/host/Maintenance,cordon,"host, enabled",Ubuntu runtime,Ubuntu required
+Hosts,Host upgrades,gap,,,,,No verified live surface
+Hosts,Decommission,gap,,,,,No verified live surface
+Placement and capacity,Host pools,gap,,,,,No verified live surface
+Placement and capacity,Pool detail,gap,,,,,No verified live surface
+Placement and capacity,Pool membership,gap,,,,,No verified live surface
+Placement and capacity,Node labels,gap,,,,,No verified live surface
+Placement and capacity,Placement rules,gap,,,,,No verified live surface
+Placement and capacity,Reservations,gap,,,,,No verified live surface
+Placement and capacity,Allocation history,gap,,,,,No verified live surface
+Placement and capacity,Capacity forecast,gap,,,,,No verified live surface
+Placement and capacity,Drain queue,gap,,,,,No verified live surface
+Placement and capacity,Drain detail,gap,,,,,No verified live surface
+Placement and capacity,Storage classes,gap,,,,,No verified live surface
+Placement and capacity,Availability checks,gap,,,,,No verified live surface
+Workloads,Workload inventory,local,#/:project/applications/workloads,resources,"project, environment, id, kind, name",Ubuntu runtime,tests/resources.mjs
+Workloads,Create workload,local,#/:project/applications/workloads/create,create_workload,"name, kind, environment",Ubuntu runtime,tests/resources.mjs
+Workloads,Adopt service,gap,,,,,No verified live surface
+Workloads,Workload overview,partial,#/:project/applications/workloads/:workload,hosting web usage,"state, artifact, URL, resources",Ubuntu runtime,tests/resources.mjs (Podman simulated)
+Workloads,Stack topology,gap,,,,,No verified live surface
+Workloads,Process configuration,gap,,,,,No verified live surface
+Workloads,Instance list,gap,,,,,No verified live surface
+Workloads,Instance detail,gap,,,,,No verified live surface
+Workloads,Resource limits,partial,#/:project/applications/workloads/:workload/configure,plan_app apply_app,"cpu, memory, grace, restart, probePath, port, ports, udp",Ubuntu runtime,"tests/onboarding.mjs (recording), tests/hosting.py"
+Workloads,Health probes,partial,#/:project/applications/workloads/:workload/configure,plan_app apply_app,"cpu, memory, grace, restart, probePath, port, ports, udp",Ubuntu runtime,"tests/onboarding.mjs (recording), tests/hosting.py"
+Workloads,Scaling policies,gap,,,,,No verified live surface
+Workloads,Runtime lifecycle,partial,#/:project/applications/workloads/:workload,control_app,command,Ubuntu runtime,tests/onboarding.mjs (recording provider)
+Source,Connections,gap,,,,,No verified live surface
+Source,Git installation,gap,,,,,No verified live surface
+Source,Repositories,partial,#/:project/applications/github,inspect_repo,"repository, site",Ubuntu runtime,tests/hosting.py (fixtures)
+Source,Repository detail,gap,,,,,No verified live surface
+Source,Branch rules,gap,,,,,No verified live surface
+Source,Path filters,gap,,,,,No verified live surface
+Source,Preview rules,gap,,,,,No verified live surface
+Source,Webhooks,gap,,,,,No verified live surface
+Source,Webhook deliveries,gap,,,,,No verified live surface
+Source,Registry connections,gap,,,,,No verified live surface
+Source,Image browser,gap,,,,,No verified live surface
+Source,Spec imports,partial,#/:project/applications/workloads/:workload/manifest,plan_app apply_app,"version 1, image, port, config",Ubuntu runtime,tests/resources.mjs (Podman simulated)
+Builds,Build history,existing,#/:project/deployments,hosting,"repository, recipe, SHA",Actions subscription,tests/continuous.py (mocked)
+Builds,New build,gap,,,,,No verified live surface
+Builds,Build detail,gap,,,,,No verified live surface
+Builds,Build logs,gap,,,,,No verified live surface
+Builds,Build configuration,gap,,,,,No verified live surface
+Builds,Build environments,gap,,,,,No verified live surface
+Builds,Build secrets,gap,,,,,No verified live surface
+Builds,Runners,gap,,,,,No verified live surface
+Builds,Runner detail,gap,,,,,No verified live surface
+Builds,Build cache,gap,,,,,No verified live surface
+Builds,Build triggers,gap,,,,,No verified live surface
+Builds,Provenance,gap,,,,,No verified live surface
+Artifacts and uploads,Artifact library,gap,,,,,No verified live surface
+Artifacts and uploads,Artifact detail,gap,,,,,No verified live surface
+Artifacts and uploads,Artifact versions,gap,,,,,No verified live surface
+Artifacts and uploads,Artifact policy,gap,,,,,No verified live surface
+Artifacts and uploads,Upload center,local,#/:project/applications/workloads/:workload/uploads,uploads upload PUT publish cancel_upload,"manifest, offsets, SHA-256, expected",Ubuntu runtime,tests/resources.mjs (credential command simulated)
+Artifacts and uploads,New upload,partial,#/:project/applications/workloads/:workload/uploads,upload PUT publish cancel_upload delete_artifact,"files, lengths, checksums, expected",Ubuntu runtime,tests/resources.mjs (shared panel)
+Artifacts and uploads,Transfer details,partial,#/:project/applications/workloads/:workload/uploads,upload PUT publish cancel_upload delete_artifact,"files, lengths, checksums, expected",Ubuntu runtime,tests/resources.mjs (shared panel)
+Artifacts and uploads,Upload validation,partial,#/:project/applications/workloads/:workload/uploads,upload PUT publish cancel_upload delete_artifact,"files, lengths, checksums, expected",Ubuntu runtime,tests/resources.mjs (shared panel)
+Artifacts and uploads,Import previews,gap,,,,,No verified live surface
+Artifacts and uploads,Import history,gap,,,,,No verified live surface
+Artifacts and uploads,Retention,gap,,,,,No verified live surface
+Artifacts and uploads,Cleanup operations,partial,#/:project/applications/workloads/:workload/uploads,upload PUT publish cancel_upload delete_artifact,"files, lengths, checksums, expected",Ubuntu runtime,tests/resources.mjs (shared panel)
+Releases,Drafts,gap,,,,,No verified live surface
+Releases,Edit draft,gap,,,,,No verified live surface
+Releases,Configuration diff,gap,,,,,No verified live surface
+Releases,Deployment plan,partial,#/:project/applications/workloads/:workload/configure,plan_app apply_app,"cpu, memory, grace, restart, probePath, port, ports, udp",Ubuntu runtime,"tests/onboarding.mjs (recording), tests/hosting.py"
+Releases,Release history,partial,#/:project/applications/workloads/:workload/releases,releases revert_app promote_app apply_app,"release, source, expected, bindings, artifact",Ubuntu runtime,tests/resources.mjs (Podman simulated)
+Releases,Release detail,gap,,,,,No verified live surface
+Releases,Deployment history,partial,#/:project/deployments,activity,"operation, status",Ubuntu runtime,tests/onboarding.mjs (recording)
+Releases,Deployment detail,gap,,,,,No verified live surface
+Releases,Rollout policy,gap,,,,,No verified live surface
+Releases,Traffic split,gap,,,,,No verified live surface
+Releases,Promotion,partial,#/:project/applications/workloads/:workload/releases,releases revert_app promote_app apply_app,"release, source, expected, bindings, artifact",Ubuntu runtime,tests/resources.mjs (Podman simulated)
+Releases,Rollback,partial,#/:project/applications/workloads/:workload/releases,releases revert_app promote_app apply_app,"release, source, expected, bindings, artifact",Ubuntu runtime,tests/resources.mjs (Podman simulated)
+Network,Networks,gap,,,,,No verified live surface
+Network,Network detail,gap,,,,,No verified live surface
+Network,Subnets,gap,,,,,No verified live surface
+Network,Address allocations,gap,,,,,No verified live surface
+Network,Service discovery,gap,,,,,No verified live surface
+Network,Endpoints,partial,#/:project/applications/workloads/:workload,hosting,"endpoints, datagrams",Ubuntu runtime,tests/hosting.py (validation only)
+Network,Listener configuration,partial,#/:project/applications/workloads/:workload/configure,plan_app apply_app,"cpu, memory, grace, restart, probePath, port, ports, udp",Ubuntu runtime,"tests/onboarding.mjs (recording), tests/hosting.py"
+Network,Ingress firewall,gap,,,,,No verified live surface
+Network,Egress firewall,gap,,,,,No verified live surface
+Network,Tunnels,gap,,,,,No verified live surface
+Network,Tunnel connectors,gap,,,,,No verified live surface
+Network,Connectivity tests,gap,,,,,No verified live surface
+Edge and domains,Domains,gap,,,,,No verified live surface
+Edge and domains,Domain verification,gap,,,,,No verified live surface
+Edge and domains,DNS zones,gap,,,,,No verified live surface
+Edge and domains,DNS records,gap,,,,,No verified live surface
+Edge and domains,Routes,gap,,,,,No verified live surface
+Edge and domains,Origin pools,gap,,,,,No verified live surface
+Edge and domains,Load balancing,gap,,,,,No verified live surface
+Edge and domains,Certificates,gap,,,,,No verified live surface
+Edge and domains,TLS settings,gap,,,,,No verified live surface
+Edge and domains,Cache rules,gap,,,,,No verified live surface
+Edge and domains,WAF rules,gap,,,,,No verified live surface
+Edge and domains,Redirects and headers,gap,,,,,No verified live surface
+Volumes and files,Volume inventory,gap,,,,,No verified live surface
+Volumes and files,Create volume,gap,,,,,No verified live surface
+Volumes and files,Volume detail,gap,,,,,No verified live surface
+Volumes and files,Mounts,partial,#/:project/applications/workloads/:workload/configure,plan_app apply_app,"mount, configMount, chown",Ubuntu runtime,tests/hosting.py
+Volumes and files,Snapshots,gap,,,,,No verified live surface
+Volumes and files,Volume resize,gap,,,,,No verified live surface
+Volumes and files,Volume migration,gap,,,,,No verified live surface
+Volumes and files,Volume restore,gap,,,,,No verified live surface
+Volumes and files,Object stores,existing,#/:project/storage,buckets create_bucket delete_bucket,name,Ubuntu runtime,tests/backend.mjs (requires Ubuntu)
+Volumes and files,Bucket detail,gap,,,,,No verified live surface
+Volumes and files,Object browser,gap,,,,,No verified live surface
+Volumes and files,Bucket policy,gap,,,,,No verified live surface
+Database,DB inventory,gap,,,,,No verified live surface
+Database,Create database,existing,#/:project/applications/bindings,enable,service,Ubuntu runtime,tests/backend.mjs (requires Ubuntu)
+Database,Database detail,gap,,,,,No verified live surface
+Database,Connection pooling,gap,,,,,No verified live surface
+Database,Schema browser,existing,#/:project/database,tables query policies,"app schema, sql",Ubuntu runtime,tests/backend.mjs (requires Ubuntu)
+Database,Table editor,existing,#/:project/database,tables query policies,"app schema, sql",Ubuntu runtime,tests/backend.mjs (requires Ubuntu)
+Database,SQL editor,existing,#/:project/database,tables query policies,"app schema, sql",Ubuntu runtime,tests/backend.mjs (requires Ubuntu)
+Database,Functions,gap,,,,,No verified live surface
+Database,Indexes and extensions,gap,,,,,No verified live surface
+Database,Migrations,gap,,,,,No verified live surface
+Database,Roles and RLS,existing,#/:project/database,tables query policies,"app schema, sql",Ubuntu runtime,tests/backend.mjs (requires Ubuntu)
+Database,Import and export,gap,,,,,No verified live surface
+Auth and Data API,Users,existing,#/:project/auth,users create_user delete_user,"email, password (write only), user",Ubuntu runtime,tests/backend.mjs (requires Ubuntu)
+Auth and Data API,User details,gap,,,,,No verified live surface
+Auth and Data API,Auth providers,gap,,,,,No verified live surface
+Auth and Data API,Auth URLs,gap,,,,,No verified live surface
+Auth and Data API,Session policies,gap,,,,,No verified live surface
+Auth and Data API,Signup settings,gap,,,,,No verified live surface
+Auth and Data API,SMTP settings,gap,,,,,No verified live surface
+Auth and Data API,Email templates,gap,,,,,No verified live surface
+Auth and Data API,API configuration,gap,,,,,No verified live surface
+Auth and Data API,API explorer,gap,,,,,No verified live surface
+Auth and Data API,API keys,existing,#/:project/rest,status,anon key,Ubuntu runtime,tests/backend.mjs (requires Ubuntu)
+Auth and Data API,Realtime channels,gap,,,,,No verified live surface
+Jobs and events,Job inventory,gap,,,,,No verified live surface
+Jobs and events,Job editor,gap,,,,,No verified live surface
+Jobs and events,Schedules,gap,,,,,No verified live surface
+Jobs and events,Run history,gap,,,,,No verified live surface
+Jobs and events,Run detail,gap,,,,,No verified live surface
+Jobs and events,Queue inventory,gap,,,,,No verified live surface
+Jobs and events,Queue detail,gap,,,,,No verified live surface
+Jobs and events,Producers and consumers,gap,,,,,No verified live surface
+Jobs and events,Retry policies,gap,,,,,No verified live surface
+Jobs and events,Dead-letter queue,gap,,,,,No verified live surface
+Jobs and events,Event sources,gap,,,,,No verified live surface
+Jobs and events,Function configuration,gap,,,,,No verified live surface
+Configuration and bindings,Variables,gap,,,,,No verified live surface
+Configuration and bindings,Variable editor,gap,,,,,No verified live surface
+Configuration and bindings,Environment overrides,gap,,,,,No verified live surface
+Configuration and bindings,Config files,gap,,,,,No verified live surface
+Configuration and bindings,Config revisions,gap,,,,,No verified live surface
+Configuration and bindings,Secrets,partial,#/:project/applications/workloads/:workload/secrets,web set_secret,"name, value (write only), version",Ubuntu runtime,tests/resources.mjs (credential command simulated)
+Configuration and bindings,Secret detail,gap,,,,,No verified live surface
+Configuration and bindings,Rotation,partial,#/:project/applications/workloads/:workload/secrets,web set_secret,"name, value (write only), version",Ubuntu runtime,tests/resources.mjs (credential command simulated)
+Configuration and bindings,Bindings,partial,#/:project/applications/workloads/:workload/configure,web plan_app,"secret names, pinned versions",Ubuntu runtime,tests/resources.mjs (simulated provider)
+Configuration and bindings,Binding editor,partial,#/:project/applications/workloads/:workload/configure,web plan_app,"secret names, pinned versions",Ubuntu runtime,tests/resources.mjs (simulated provider)
+Configuration and bindings,Connection tests,gap,,,,,No verified live surface
+Configuration and bindings,Manifest editor,partial,#/:project/applications/workloads/:workload/manifest,plan_app apply_app,"version 1, image, port, config",Ubuntu runtime,tests/resources.mjs (Podman simulated)
+Observability,Health overview,partial,#/:project/overview,hosting status web,"services, health, endpoints",Ubuntu runtime,tests/onboarding.mjs (recording)
+Observability,Metrics explorer,gap,,,,,No verified live surface
+Observability,Dashboards,gap,,,,,No verified live surface
+Observability,Logs,partial,#/:project/applications/workloads/:workload/logs,runtime_logs,"timestamp, severity",Ubuntu runtime,tests/resources.mjs (Podman simulated)
+Observability,Live tail,gap,,,,,No verified live surface
+Observability,Trace explorer,gap,,,,,No verified live surface
+Observability,Traffic analytics,existing,#/:project/metrics,hosting,"traffic.minutes, traffic.events",instrumented CI relay,tests/onboarding.mjs (recording)
+Observability,Resource consumption,partial,#/:project/applications/workloads/:workload,usage,"cpu, memory, tasks",Ubuntu runtime,tests/resources.mjs (Podman simulated)
+Observability,Performance checks,gap,,,,,No verified live surface
+Observability,Alerts,gap,,,,,No verified live surface
+Observability,Alert routing,gap,,,,,No verified live surface
+Observability,Silences,gap,,,,,No verified live surface
+Operations,Operation history,local,#/:project/applications/workloads/:workload/operations,activity,"action, status, operation",control,tests/resources.mjs
+Operations,Operation detail,existing,#/:project/operations/:id,GET operations,"id, request_id, status",control,"tests/live.mjs, tests/resources.mjs (API)"
+Operations,Live progress,gap,,,,,No verified live surface
+Operations,Reconciliation status,gap,,,,,No verified live surface
+Operations,Drift detail,gap,,,,,No verified live surface
+Operations,Retry queue,gap,,,,,No verified live surface
+Operations,Approvals,gap,,,,,No verified live surface
+Operations,Incidents,gap,,,,,No verified live surface
+Operations,Maintenance calendar,gap,,,,,No verified live surface
+Operations,Notification inbox,gap,,,,,No verified live surface
+Operations,Diagnostics bundles,gap,,,,,No verified live surface
+Operations,Audit timeline,gap,,,,,No verified live surface
+Recovery,Backup policies,gap,,,,,No verified live surface
+Recovery,Backup inventory,gap,,,,,No verified live surface
+Recovery,Backup details,gap,,,,,No verified live surface
+Recovery,Restore planning,gap,,,,,No verified live surface
+Recovery,Restore history,gap,,,,,No verified live surface
+Recovery,Restore detail,gap,,,,,No verified live surface
+Recovery,Point-in-time restore,gap,,,,,No verified live surface
+Recovery,Restore verification,gap,,,,,No verified live surface
+Recovery,Recovery targets,gap,,,,,No verified live surface
+Recovery,Recovery exercises,gap,,,,,No verified live surface
+Recovery,Cutover,gap,,,,,No verified live surface
+Recovery,Disaster recovery status,gap,,,,,No verified live surface
+Access and governance,Members,gap,,,,,No verified live surface
+Access and governance,Invitations,gap,,,,,No verified live surface
+Access and governance,Roles,gap,,,,,No verified live surface
+Access and governance,Role editor,gap,,,,,No verified live surface
+Access and governance,Service accounts,gap,,,,,No verified live surface
+Access and governance,API tokens,gap,,,,,No verified live surface
+Access and governance,Workload identities,gap,,,,,No verified live surface
+Access and governance,Access policies,gap,,,,,No verified live surface
+Access and governance,Policy editor,gap,,,,,No verified live surface
+Access and governance,Audit export,gap,,,,,No verified live surface
+Access and governance,Resource tags,gap,,,,,No verified live surface
+Access and governance,Usage and budgets,gap,,,,,No verified live surface
+Integrations and administration,Provider catalog,gap,,,,,No verified live surface
+Integrations and administration,Provider connection wizard,gap,,,,,No verified live surface
+Integrations and administration,Provider details,gap,,,,,No verified live surface
+Integrations and administration,Discovered capabilities,gap,,,,,No verified live surface
+Integrations and administration,Provider resource import,gap,,,,,No verified live surface
+Integrations and administration,Integration status,gap,,,,,No verified live surface
+Integrations and administration,Credential rotation,gap,,,,,No verified live surface
+Integrations and administration,Notification integrations,gap,,,,,No verified live surface
+Integrations and administration,Platform updates,gap,,,,,No verified live surface
+Integrations and administration,Compatibility status,gap,,,,,No verified live surface
+Integrations and administration,Feature policies,gap,,,,,No verified live surface
+Integrations and administration,System settings,gap,,,,,No verified live surface

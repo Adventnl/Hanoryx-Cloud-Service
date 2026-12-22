@@ -1,0 +1,9 @@
+{
+  "account": "0247048d3068108cdfca3d15e617d040",
+  "zone": "0d4262109ebb60647d57aaf5bedd55ce",
+  "tunnel": "767417fd-390e-4364-bd01-c3e4faa69ddf",
+  "accessTeam": "jolly-unit-c083",
+  "repository": "hanoryx-north/athenaeum_core",
+  "worker": "athenaeum-mcp",
+  "mcpDomain": "mcp.hanoryx.com"
+}

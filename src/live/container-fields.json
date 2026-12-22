@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "target": "ubuntu-podman",
+  "scope": "container",
+  "merge": "replace",
+  "effect": "replace container, retain named volumes",
+  "sensitive": false,
+  "fields": {
+    "memory": {
+      "label": "Memory limit",
+      "type": "integer",
+      "units": "MiB",
+      "default": 512,
+      "choices": [256, 512, 1024, 2048],
+      "help": "Maximum container memory."
+    },
+    "cpu": {
+      "label": "CPU limit",
+      "type": "integer",
+      "units": "CPU",
+      "default": 1,
+      "choices": [1, 2, 4],
+      "help": "Maximum CPU time, measured in cores."
+    },
+    "restart": {
+      "label": "Restart policy",
+      "type": "string",
+      "default": "unless-stopped",
+      "choices": ["unless-stopped", "on-failure", "no"],
+      "help": "When Podman should restart an exited process."
+    },
+    "grace": {
+      "label": "Stop grace period",
+      "type": "integer",
+      "units": "seconds",
+      "default": 5,
+      "choices": [5, 10, 20, 30],
+      "help": "Wait before forcing a stopped process to exit."
+    },
+    "probePath": {
+      "label": "HTTP readiness path",
+      "type": "string",
+      "default": "",
+      "maxLength": 160,
+      "help": "Optional. Require HTTP 200 on the first private TCP listener before cutover. Use a path without query parameters."
+    }
+  }
+}

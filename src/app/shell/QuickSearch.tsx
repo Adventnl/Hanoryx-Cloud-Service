@@ -10,16 +10,19 @@ import { pages, liveLink } from "../navigation";
 export function command() {
   const { p } = route();
   const items = [
+    ...(!demoMode && p
+      ? [
+          {
+            name: "Workloads",
+            icon: Box,
+            hint: p.name,
+            action: () => go("applications", p, "workloads"),
+          },
+        ]
+      : []),
     ...pages
       .filter(
-        ([k]) =>
-          demoMode ||
-          liveLink(
-            k,
-            !!p?.bridge || p?.workload === "stalwart" || p?.workload === "mail",
-            !!p?.bridge,
-            p?.workload === "worker",
-          ),
+        ([k]) => demoMode || liveLink(k, !!p?.bridge, p?.workload === "worker"),
       )
       .map(([page, name, icon]) => ({
         name,

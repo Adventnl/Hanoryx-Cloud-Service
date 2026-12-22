@@ -17,7 +17,6 @@ export function Sidebar({
   closeMenu: () => void;
 }) {
   const bridge = !!p?.bridge;
-  const mail = bridge || p?.workload === "stalwart" || p?.workload === "mail";
   return (
     <aside>
       <div className="sideTop">
@@ -34,8 +33,7 @@ export function Sidebar({
       <nav>
         {nav.map(([group, all]) => {
           const items = all.filter(
-            ([k]) =>
-              demoMode || liveLink(k, mail, bridge, p?.workload === "worker"),
+            ([k]) => demoMode || liveLink(k, bridge, p?.workload === "worker"),
           );
           return items.length ? (
             <div className="group" key={group}>

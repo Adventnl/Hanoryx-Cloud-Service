@@ -27,6 +27,14 @@ struct Arguments {
 enum Command {
     /// Run the isolated Podman manager and application gateway.
     Runtime,
+    /// Send at most 1 MiB of a staged site asset from stdin.
+    UploadChunk {
+        project: Uuid,
+        target: Uuid,
+        upload: Uuid,
+        file: usize,
+        offset: u64,
+    },
     /// Read a project action as JSON from stdin.
     Backend {
         id: Uuid,
@@ -112,6 +120,27 @@ fn run(args: Arguments) -> Result<(), Box<dyn Error>> {
                     )
                     .json(&json!({ "name": name })),
                 Command::Operation { id } => client.get(format!("{base}/operations/{id}")),
+                Command::UploadChunk {
+                    project,
+                    target,
+                    upload,
+                    file,
+                    offset,
+                } => {
+                    use std::io::Read;
+                    let mut bytes = Vec::new();
+                    std::io::stdin().take(1048577).read_to_end(&mut bytes)?;
+                    if !(1..=1048576).contains(&bytes.len()) {
+                        return Err("Supply 1 byte to 1 MiB per chunk".into());
+                    }
+                    client
+                        .put(format!(
+                            "{base}/projects/{project}/uploads/{target}/{upload}/{file}/{offset}"
+                        ))
+                        .timeout(Duration::from_secs(35))
+                        .header("content-type", "application/octet-stream")
+                        .body(bytes)
+                }
                 Command::Backend {
                     id,
                     idempotency_key,

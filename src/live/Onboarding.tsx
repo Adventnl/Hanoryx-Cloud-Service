@@ -2,8 +2,6 @@ import { useState, useEffect, type FormEvent } from "react";
 import {
   Box,
   Globe,
-  Mail,
-  Server,
   Database,
   Workflow,
   GitBranch,
@@ -11,28 +9,27 @@ import {
   Check,
   Upload,
   FileCode,
-  Inbox,
-  Send,
 } from "lucide-react";
+import registry from "./container-fields.json";
 import { Head } from "../components/Head";
 import { Button } from "../components/Button";
 import { Panel, Line } from "../components/Panel";
 import { go } from "../state/navigation";
-import { db, notify, render } from "../state/workspace";
+import { notify, render } from "../state/workspace";
 import { expireSession } from "../state/ownerSession";
 import type { Project } from "../domain/types";
 import { siteFiles, type Site } from "./Website";
 import {
   call,
+  scoped,
+  type Plan,
   checkImage,
   dependencies,
-  isStalwart,
   names,
   order,
   privatePorts,
   repository,
   services,
-  stalwartImage,
   type App,
   type Kind,
   type Detection,
@@ -44,10 +41,7 @@ const choices = [
   ["worker", Workflow, "Queue consumer or bot without inbound traffic"],
   ["site", FileCode, "HTML and text assets with password access"],
   ["service", Box, "A container with optional TCP ports"],
-  ["mail", Send, "SMTP routing or a private mail gateway"],
-  ["stalwart", Mail, "Mail server with its own storage and accounts"],
   ["backend", Database, "Database, accounts, REST or files without an app"],
-  ["bridge", Inbox, "Manage the existing private IMAP and SMTP service"],
 ] as const;
 const descriptions = {
   database: "Shared server, isolated project database",
@@ -62,15 +56,22 @@ export function Onboarding({
   site,
   runtime,
   mode,
+  workload,
+  onExit,
 }: {
   p: Project;
   app: App;
   site: Site;
   runtime: Runtime;
   mode: string;
+  workload?: string;
+  onExit?: () => void;
 }) {
+  const leave = () => (onExit ? onExit() : go("overview", p));
+  const [plan, setPlan] = useState<Plan>();
+  const [udp, setUdp] = useState(app.config?.udp?.join(", ") || "");
+  const [configMount, setConfigMount] = useState(app.config?.configMount || "");
   const edit = mode === "edit" && !!app.config;
-  const bridge = db.projects.find((x) => x.bridge);
   const [step, setStep] = useState(
     edit ? 2 : mode === "github" || mode === "site" ? 1 : 0,
   );
@@ -85,7 +86,18 @@ export function Onboarding({
   const [image, setImage] = useState(edit ? app.name! : "");
   const [ports, setPorts] = useState(edit ? app.config!.ports.join(", ") : "");
   const [mount, setMount] = useState(edit ? app.config!.mount : "/data");
-  const [memory, setMemory] = useState(edit ? app.config!.memory : 512);
+  const [limits, setLimits] = useState(() =>
+    Object.fromEntries(
+      Object.entries(registry.fields).map(([name, field]) => [
+        name,
+        edit
+          ? (app.config?.[name as keyof typeof registry.fields] ??
+            field.default)
+          : field.default,
+      ]),
+    ),
+  );
+  const { memory, cpu } = limits;
   const [selected, setSelected] = useState<Service[]>([]);
   const [env, setEnv] = useState<string[]>(edit ? app.config!.secrets : []);
   const [files, setFiles] = useState<Record<string, string>>({});
@@ -96,12 +108,10 @@ export function Onboarding({
   const [done, setDone] = useState<string[]>([]);
   const [existing, setExisting] = useState(runtime.services);
   const backend = kind === "backend",
-    staticSite = kind === "site",
-    stalwart = kind === "stalwart",
-    managed = kind === "bridge";
-  const container = !backend && !staticSite && !managed;
-  const mail = stalwart || kind === "mail" || managed;
+    staticSite = kind === "site";
+  const container = !backend && !staticSite;
   useEffect(() => {
+    if (workload) return;
     const original = p.workload;
     if (step > 0) {
       p.workload = kind;
@@ -118,24 +128,20 @@ export function Onboarding({
       : edit && image === app.name
         ? app.config?.repository
         : "";
-  const required = mail ? [] : dependencies(selected);
+  const required = dependencies(selected);
   const additions = required.filter((k) => !existing[k]);
   const available = Object.keys(site.secrets).filter(
     (key) => /^[A-Z_][A-Z0-9_]*$/.test(key) && key !== "SITE_PASSWORD",
   );
   const steps = ["Workload", "Source", "Configure", "Review"];
   const replacing = container && !!app.name;
-  const bindings = stalwart ? [] : env;
+  const bindings = env;
   function move(next: number) {
     setStep(next);
     setError("");
     window.scrollTo(0, 0);
   }
   function choose(next: Kind) {
-    if (next === "bridge" && bridge) {
-      go("overview", bridge);
-      return;
-    }
     setKind(next);
     setFound(undefined);
     setSelected([]);
@@ -144,17 +150,11 @@ export function Onboarding({
     setPassword("");
     setUrl("");
     setMount("/data");
-    setImage(next === "stalwart" ? stalwartImage : "");
+    setImage("");
     setPorts("");
-    setMemory(next === "stalwart" ? 1024 : 512);
+
     setSource(
-      next === "site"
-        ? "files"
-        : next === "stalwart"
-          ? "catalog"
-          : next === "backend"
-            ? "managed"
-            : "github",
+      next === "site" ? "files" : next === "backend" ? "managed" : "github",
     );
     move(next === "backend" ? 2 : 1);
   }
@@ -182,8 +182,8 @@ export function Onboarding({
     });
     setFound(result);
     const next =
-      result.kind === "stalwart" || result.kind === "bridge"
-        ? result.kind
+      workload && result.kind === "site"
+        ? kind
         : staticSite
           ? "site"
           : result.kind === "site"
@@ -192,7 +192,7 @@ export function Onboarding({
               ? result.kind
               : kind;
     setKind(next);
-    setMemory(next === "stalwart" ? 1024 : 512);
+
     setSelected([]);
     setEnv([]);
     setMount("/data");
@@ -208,10 +208,6 @@ export function Onboarding({
         if (source === "github") return inspect();
         if (container) {
           checkImage(image);
-          if (isStalwart(image)) {
-            setKind("stalwart");
-            setMemory(Math.max(1024, memory));
-          }
         }
         move(2);
       });
@@ -220,16 +216,41 @@ export function Onboarding({
         if (container) {
           checkImage(image);
           if (bindings.length > 24) throw Error("Select up to 24 secrets.");
-          if (stalwart !== isStalwart(image))
-            throw Error(
-              "Choose the Stalwart profile for the official Stalwart image.",
-            );
-          privatePorts(ports, kind);
+          const [port = 0, ...extra] = privatePorts(ports, kind);
+          if (limits.probePath && !port)
+            throw Error("HTTP readiness needs a private TCP port.");
+          const datagrams =
+            kind === "worker" ? [] : privatePorts(udp, "service");
+          if (extra.length + Number(!!port) + datagrams.length > 10)
+            throw Error("Choose up to ten listeners in total.");
           if (
-            !stalwart &&
-            (!/^(\/[a-zA-Z0-9_-]+){1,6}$/.test(mount) || mount.length > 160)
+            configMount &&
+            (mount === configMount ||
+              !/^(\/[a-zA-Z0-9_-]+){1,6}$/.test(configMount))
           )
+            throw Error("Choose a separate absolute configuration path.");
+
+          if (!/^(\/[a-zA-Z0-9_-]+){1,6}$/.test(mount) || mount.length > 160)
             throw Error("Enter a volume path such as /data or /var/lib/app.");
+          setBusy("Resolving immutable image");
+          setPlan(
+            await scoped<Plan>(p, workload, "plan_app", {
+              image,
+              port,
+              config: {
+                kind,
+                ...limits,
+                mount,
+                configMount: configMount || undefined,
+                chown: app.config?.chown,
+                ports: extra,
+                udp: datagrams,
+                repository: repo || "",
+                expected: app.id || "",
+                secrets: bindings,
+              },
+            }),
+          );
         }
         if (backend && !required.length)
           throw Error("Choose at least one service.");
@@ -270,23 +291,11 @@ export function Onboarding({
         setBusy("Deploying files");
         await call(p, "deploy", { files });
       } else if (container) {
-        setBusy("Pulling image and starting container");
-        const [port = 0, ...extra] = privatePorts(ports, kind);
-        await call(p, "install_app", {
-          image,
-          port,
-          config: {
-            kind,
-            memory,
-            mount: stalwart ? "/var/lib/stalwart" : mount,
-            ports: extra,
-            repository: repo || "",
-            expected: app.id || "",
-            secrets: bindings,
-          },
-        });
+        if (!plan) throw Error("Review the configuration again.");
+        setBusy("Starting the reviewed image");
+        await scoped(p, workload, "apply_app", { plan: plan.id });
       }
-      go("overview", p);
+      leave();
       notify(
         backend
           ? "Services configured"
@@ -302,7 +311,7 @@ export function Onboarding({
   return (
     <>
       <Head title={edit ? "Edit deployment" : "New application"}>
-        <Button disabled={!!busy} onClick={() => go("overview", p)}>
+        <Button disabled={!!busy} onClick={leave}>
           Cancel
         </Button>
       </Head>
@@ -336,8 +345,28 @@ export function Onboarding({
             <fieldset disabled={!!busy} className="setupBody">
               {step === 0 && (
                 <div className="choiceGrid">
+                  {!workload && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        go("applications", p, "workloads", "create")
+                      }
+                    >
+                      <Box />
+                      <span>
+                        <strong>Named workload</strong>
+                        <small>
+                          Separate environment, releases and secrets · OCI or
+                          binary site folder
+                        </small>
+                      </span>
+                      <ArrowRight size={16} />
+                    </button>
+                  )}
                   {choices
-                    .filter(([key]) => key !== "bridge" || bridge)
+                    .filter(
+                      ([k]) => !workload || (k !== "backend" && k !== "site"),
+                    )
                     .map(([key, Icon, sub]) => (
                       <button
                         type="button"
@@ -357,19 +386,6 @@ export function Onboarding({
               {step === 1 && (
                 <>
                   <div className="actions">
-                    {stalwart && (
-                      <Button
-                        icon={Server}
-                        aria-pressed={source === "catalog"}
-                        onClick={() => {
-                          setSource("catalog");
-                          setImage(stalwartImage);
-                          setError("");
-                        }}
-                      >
-                        Official image
-                      </Button>
-                    )}
                     <Button
                       icon={GitBranch}
                       aria-pressed={source === "github"}
@@ -452,7 +468,7 @@ export function Onboarding({
                           "No recognized root manifest"}{" "}
                         · Suggested workload · {names[found.kind]}
                       </p>
-                      {!mail && found.suggestions.length > 0 && (
+                      {found.suggestions.length > 0 && (
                         <small>
                           Check whether you need{" "}
                           {found.suggestions.map((k) => services[k]).join(", ")}
@@ -461,268 +477,271 @@ export function Onboarding({
                       )}
                     </div>
                   )}
-                  {managed ? (
-                    <>
-                      <p>
-                        Bridge uses the existing user service and local mail
-                        client credentials.
-                      </p>
-                      {bridge ? (
-                        <Button onClick={() => go("overview", bridge)}>
-                          Open Proton Mail Bridge
-                        </Button>
-                      ) : (
-                        <p>
-                          Bind the installed user service with
-                          deploy/ubuntu/install-hosting.sh first.
-                        </p>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      {container && (
+                  <>
+                    {container && (
+                      <>
+                        <label>
+                          Workload
+                          <select
+                            value={kind}
+                            onChange={(e) => setKind(e.target.value as Kind)}
+                          >
+                            {(["web", "worker", "service"] as const).map(
+                              (k) => (
+                                <option key={k} value={k}>
+                                  {names[k]}
+                                </option>
+                              ),
+                            )}
+                          </select>
+                        </label>
+                        {source === "github" && (
+                          <p>
+                            Publish a Linux amd64 image for this repository and
+                            enter its tag below. Hanoryx does not build source
+                            on the host.
+                          </p>
+                        )}
+                        <label>
+                          Public image
+                          <input
+                            required
+                            value={image}
+                            onChange={(e) => setImage(e.target.value.trim())}
+                            placeholder={
+                              repo
+                                ? "ghcr.io/" + repo + ":v1"
+                                : "docker.io/owner/name:tag"
+                            }
+                          />
+                        </label>
                         <>
-                          {!stalwart && (
+                          {kind !== "worker" && (
                             <label>
-                              Workload
-                              <select
-                                value={kind}
-                                onChange={(e) =>
-                                  setKind(e.target.value as Kind)
-                                }
-                              >
-                                {(
-                                  ["web", "worker", "service", "mail"] as const
-                                ).map((k) => (
-                                  <option key={k} value={k}>
-                                    {names[k]}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                          )}
-                          {source === "github" && !stalwart && (
-                            <p>
-                              Publish a Linux amd64 image for this repository
-                              and enter its tag below. Hanoryx does not build
-                              source on the host.
-                            </p>
-                          )}
-                          <label>
-                            Public image
-                            <input
-                              required
-                              value={image}
-                              onChange={(e) => setImage(e.target.value.trim())}
-                              placeholder={
-                                repo
-                                  ? "ghcr.io/" + repo + ":v1"
-                                  : "docker.io/owner/name:tag"
-                              }
-                            />
-                          </label>
-                          {stalwart ? (
-                            <p>
-                              Stalwart manages its own accounts and local
-                              database. The admin wizard uses private port 8080.
-                              Both /etc/stalwart and /var/lib/stalwart persist.
-                              Internet mail needs a domain, DNS and separate
-                              port forwarding.
-                            </p>
-                          ) : (
-                            <>
-                              {kind !== "worker" && (
-                                <label>
-                                  {kind === "web"
-                                    ? "HTTP port, then optional TCP ports"
-                                    : "Private TCP ports (optional)"}
-                                  <input
-                                    value={ports}
-                                    required={kind === "web"}
-                                    onChange={(e) => setPorts(e.target.value)}
-                                    placeholder={
-                                      kind === "mail" ? "2525, 143" : "8080"
-                                    }
-                                  />
-                                  <small>
-                                    Separate ports with commas. Hanoryx assigns
-                                    loopback ports for SSH forwarding.
-                                  </small>
-                                </label>
-                              )}
-                              <label>
-                                Persistent volume path
-                                <input
-                                  value={mount}
-                                  required
-                                  onChange={(e) => setMount(e.target.value)}
-                                />
-                              </label>
-                            </>
-                          )}
-                          <label>
-                            Memory limit
-                            <select
-                              value={memory}
-                              onChange={(e) =>
-                                setMemory(Number(e.target.value))
-                              }
-                            >
-                              {[256, 512, 1024, 2048]
-                                .filter((n) => !stalwart || n >= 1024)
-                                .map((n) => (
-                                  <option key={n} value={n}>
-                                    {n} MiB
-                                  </option>
-                                ))}
-                            </select>
-                            <small>
-                              Rootless Podman · 1 CPU · restart unless stopped
-                            </small>
-                          </label>
-                          {!stalwart && (
-                            <details>
-                              <summary>
-                                Environment secrets ({env.length})
-                              </summary>
-                              <small>
-                                Select existing single-line project secrets to
-                                inject at startup. Manage values under Secrets.
-                              </small>
-                              {available.map((key) => (
-                                <label className="toggle" key={key}>
-                                  <input
-                                    type="checkbox"
-                                    checked={env.includes(key)}
-                                    onChange={(e) =>
-                                      setEnv(
-                                        e.target.checked
-                                          ? [...env, key]
-                                          : env.filter((k) => k !== key),
-                                      )
-                                    }
-                                  />
-                                  {key}
-                                </label>
-                              ))}
-                            </details>
-                          )}
-                        </>
-                      )}
-                      {staticSite && (
-                        <>
-                          {source === "github" && !found?.files && (
-                            <Button
-                              onClick={() =>
-                                perform("Importing text assets", async () => {
-                                  const result = await call<Detection>(
-                                    p,
-                                    "inspect_repo",
-                                    { repository: repository(url), site: true },
-                                  );
-                                  setFound(result);
-                                  setFiles(result.files!);
-                                })
-                              }
-                            >
-                              Import repository files
-                            </Button>
-                          )}
-                          <label>
-                            Site files
-                            <input
-                              type="file"
-                              multiple
-                              onChange={(e) =>
-                                void upload(Array.from(e.target.files ?? []))
-                              }
-                            />
-                          </label>
-                          <label>
-                            Site folder
-                            <input
-                              type="file"
-                              multiple
-                              ref={(el) => {
-                                if (el) el.webkitdirectory = true;
-                              }}
-                              onChange={(e) =>
-                                void upload(Array.from(e.target.files ?? []))
-                              }
-                            />
-                          </label>
-                          <label>
-                            index.html
-                            <textarea
-                              rows={6}
-                              value={files["index.html"] ?? ""}
-                              onChange={(e) =>
-                                setFiles({
-                                  ...files,
-                                  "index.html": e.target.value,
-                                })
-                              }
-                            />
-                          </label>
-                          {hasPassword ? (
-                            <p>Uses the existing SITE_PASSWORD.</p>
-                          ) : (
-                            <label>
-                              Private preview password
+                              {kind === "web"
+                                ? "HTTP port, then optional TCP ports"
+                                : "Private TCP ports (optional)"}
                               <input
-                                required
-                                type="password"
-                                autoComplete="new-password"
-                                minLength={12}
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
+                                value={ports}
+                                required={kind === "web"}
+                                onChange={(e) => setPorts(e.target.value)}
+                                placeholder={"8080"}
                               />
+                              <small>
+                                Separate ports with commas. Hanoryx assigns
+                                loopback ports for SSH forwarding.
+                              </small>
                             </label>
                           )}
+                          {kind !== "worker" && (
+                            <label>
+                              Private UDP ports (optional)
+                              <input
+                                value={udp}
+                                onChange={(e) => setUdp(e.target.value)}
+                                placeholder="5353"
+                              />
+                              <small>
+                                Loopback only. SSH port forwarding supports TCP.
+                              </small>
+                            </label>
+                          )}
+                          <label>
+                            Persistent volume path
+                            <input
+                              value={mount}
+                              required
+                              onChange={(e) => setMount(e.target.value)}
+                            />
+                          </label>
+                          <label>
+                            Configuration volume path (optional)
+                            <input
+                              value={configMount}
+                              onChange={(e) => setConfigMount(e.target.value)}
+                              placeholder="/etc/app"
+                            />
+                          </label>
                         </>
-                      )}
-                      {!mail && (
-                        <div>
-                          <strong>
-                            {backend
-                              ? "Select services"
-                              : "Optional project services"}
-                          </strong>
+                        {Object.entries(registry.fields).map(
+                          ([name, field]) => (
+                            <label key={name}>
+                              {field.label}
+                              {"choices" in field ? (
+                                <select
+                                  value={limits[name]}
+                                  onChange={(e) =>
+                                    setLimits({
+                                      ...limits,
+                                      [name]:
+                                        field.type === "integer"
+                                          ? Number(e.target.value)
+                                          : e.target.value,
+                                    })
+                                  }
+                                >
+                                  {field.choices.map((choice) => (
+                                    <option key={choice} value={choice}>
+                                      {choice}{" "}
+                                      {"units" in field ? field.units : ""}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <input
+                                  placeholder="/health"
+                                  maxLength={field.maxLength}
+                                  value={limits[name]}
+                                  onChange={(e) =>
+                                    setLimits({
+                                      ...limits,
+                                      [name]: e.target.value,
+                                    })
+                                  }
+                                />
+                              )}
+                              <small>{field.help}</small>
+                            </label>
+                          ),
+                        )}
+                        <details>
+                          <summary>Environment secrets ({env.length})</summary>
                           <small>
-                            Provision separately. Connect your client using the
-                            project API settings. Authentication does not
-                            protect the app URL automatically.
+                            Select existing single-line secrets from this target
+                            to inject at startup. Manage values under Secrets.
                           </small>
-                          {order.map((k) => (
-                            <label key={k} className="toggle">
+                          {available.map((key) => (
+                            <label className="toggle" key={key}>
                               <input
                                 type="checkbox"
-                                checked={!!existing[k] || required.includes(k)}
-                                disabled={
-                                  !!existing[k] ||
-                                  dependencies(
-                                    selected.filter((x) => x !== k),
-                                  ).includes(k)
-                                }
+                                checked={env.includes(key)}
                                 onChange={(e) =>
-                                  setSelected(
+                                  setEnv(
                                     e.target.checked
-                                      ? [...selected, k]
-                                      : selected.filter((x) => x !== k),
+                                      ? [...env, key]
+                                      : env.filter((k) => k !== key),
                                   )
                                 }
                               />
-                              <span>
-                                {services[k]}
-                                {existing[k] ? " · " + existing[k] : ""}
-                                <small>{descriptions[k]}</small>
-                              </span>
+                              {key}
                             </label>
                           ))}
-                        </div>
-                      )}
-                    </>
-                  )}
+                        </details>
+                      </>
+                    )}
+                    {staticSite && (
+                      <>
+                        {source === "github" && !found?.files && (
+                          <Button
+                            onClick={() =>
+                              perform("Importing text assets", async () => {
+                                const result = await call<Detection>(
+                                  p,
+                                  "inspect_repo",
+                                  { repository: repository(url), site: true },
+                                );
+                                setFound(result);
+                                setFiles(result.files!);
+                              })
+                            }
+                          >
+                            Import repository files
+                          </Button>
+                        )}
+                        <label>
+                          Site files
+                          <input
+                            type="file"
+                            multiple
+                            onChange={(e) =>
+                              void upload(Array.from(e.target.files ?? []))
+                            }
+                          />
+                        </label>
+                        <label>
+                          Site folder
+                          <input
+                            type="file"
+                            multiple
+                            ref={(el) => {
+                              if (el) el.webkitdirectory = true;
+                            }}
+                            onChange={(e) =>
+                              void upload(Array.from(e.target.files ?? []))
+                            }
+                          />
+                        </label>
+                        <label>
+                          index.html
+                          <textarea
+                            rows={6}
+                            value={files["index.html"] ?? ""}
+                            onChange={(e) =>
+                              setFiles({
+                                ...files,
+                                "index.html": e.target.value,
+                              })
+                            }
+                          />
+                        </label>
+                        {hasPassword ? (
+                          <p>Uses the existing SITE_PASSWORD.</p>
+                        ) : (
+                          <label>
+                            Private preview password
+                            <input
+                              required
+                              type="password"
+                              autoComplete="new-password"
+                              minLength={12}
+                              value={password}
+                              onChange={(e) => setPassword(e.target.value)}
+                            />
+                          </label>
+                        )}
+                      </>
+                    )}
+                    {!workload && (
+                      <div>
+                        <strong>
+                          {backend
+                            ? "Select services"
+                            : "Optional project services"}
+                        </strong>
+                        <small>
+                          Provision separately. Connect your client using the
+                          project API settings. Authentication does not protect
+                          the app URL automatically.
+                        </small>
+                        {order.map((k) => (
+                          <label key={k} className="toggle">
+                            <input
+                              type="checkbox"
+                              checked={!!existing[k] || required.includes(k)}
+                              disabled={
+                                !!existing[k] ||
+                                dependencies(
+                                  selected.filter((x) => x !== k),
+                                ).includes(k)
+                              }
+                              onChange={(e) =>
+                                setSelected(
+                                  e.target.checked
+                                    ? [...selected, k]
+                                    : selected.filter((x) => x !== k),
+                                )
+                              }
+                            />
+                            <span>
+                              {services[k]}
+                              {existing[k] ? " · " + existing[k] : ""}
+                              <small>{descriptions[k]}</small>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </>
                 </>
               )}
               {step === 3 && (
@@ -743,28 +762,50 @@ export function Onboarding({
                     <>
                       <Line
                         title="Run image"
-                        sub={image + " · 1 CPU · " + memory + " MiB"}
+                        sub={image + " · " + cpu + " CPU · " + memory + " MiB"}
                       />
                       <Line
                         title="Persistent storage"
+                        sub={[mount, configMount].filter(Boolean).join(" · ")}
+                      />
+                      <Line
+                        title="Lifecycle"
                         sub={
-                          stalwart ? "/etc/stalwart · /var/lib/stalwart" : mount
+                          limits.restart +
+                          " · " +
+                          limits.grace +
+                          " s stop grace · " +
+                          (limits.probePath || "Process check")
                         }
                       />
+                      {plan && (
+                        <Line
+                          title="Resolved image · plan valid for 15 minutes"
+                          sub={plan.artifact}
+                        />
+                      )}
+                      {plan?.config.udp?.length ? (
+                        <Line
+                          title="Private UDP"
+                          sub={plan.config.udp.join(", ")}
+                        />
+                      ) : null}
                       <Line
                         title="Access"
                         sub={
                           portList.length
-                            ? "Loopback only · TCP " +
-                              portList.join(", ") +
-                              (stalwart ? " · /admin setup only" : "")
-                            : "No inbound ports or URL"
+                            ? "Loopback only · TCP " + portList.join(", ")
+                            : plan?.config.udp?.length
+                              ? "No TCP listeners"
+                              : "No inbound ports or URL"
                         }
                       />
                       {bindings.length > 0 && (
                         <Line
                           title="Environment secrets"
-                          sub={bindings.join(", ")}
+                          sub={bindings
+                            .map((key) => key + " v" + plan?.bindings[key])
+                            .join(", ")}
                         />
                       )}
                       {replacing && (
@@ -814,23 +855,21 @@ export function Onboarding({
                   >
                     Back
                   </Button>
-                  {!managed && (
-                    <Button primary type="submit">
-                      {step === 1
-                        ? source === "github"
-                          ? "Inspect repository"
-                          : "Continue"
-                        : step === 2
-                          ? "Review deployment"
-                          : backend
-                            ? "Apply services"
-                            : replacing
-                              ? "Replace container"
-                              : staticSite
-                                ? "Deploy privately"
-                                : "Deploy application"}
-                    </Button>
-                  )}
+                  <Button primary type="submit">
+                    {step === 1
+                      ? source === "github"
+                        ? "Inspect repository"
+                        : "Continue"
+                      : step === 2
+                        ? "Review deployment"
+                        : backend
+                          ? "Apply services"
+                          : replacing
+                            ? "Replace container"
+                            : staticSite
+                              ? "Deploy privately"
+                              : "Deploy application"}
+                  </Button>
                 </div>
               )}
             </fieldset>

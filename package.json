@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "npm run build:demo && node tests/flows.mjs",
     "test:server": "npm run build:server && cargo build --locked --manifest-path server/Cargo.toml && node tests/live.mjs",
+    "test:resources": "npm run build:server && cargo build --locked --manifest-path server/Cargo.toml && node tests/resources.mjs",
     "screens": "node tests/screens.mjs",
     "a11y": "npm run build:demo && node tests/accessibility.mjs",
     "motion": "npm run build:demo && node tests/motion.mjs",

@@ -26,14 +26,15 @@ def validate(cfg):
 
 def register(repo, directory):
     profiles = json.loads(Path("apps.json").read_text())
-    if repo in profiles:
+    trusted = repo in profiles
+    if trusted:
         cfg = profiles[repo]
     else:
         raw = subprocess.check_output(["runuser", "-u", "adventnl", "--", "/usr/bin/gh", "api",
             "-H", "Accept: application/vnd.github.raw+json", f"repos/{repo}/contents/.hanoryx.json?ref=main"],
             cwd="/", timeout=60)
         cfg = json.loads(raw)
-    if "readOnlyMcp" in cfg and (repo != "hanoryx-north/athenaeum_core" or cfg["readOnlyMcp"] != 7465):
+    if "readOnlyMcp" in cfg and (not trusted or cfg["readOnlyMcp"] != 7465):
         raise ValueError("Unsupported relay")
     validate(cfg)
     from sync import route

@@ -140,7 +140,7 @@ export function Backend({
   const rows = readings
     ? readings.rows?.filter((row) =>
         view === "Releases"
-          ? /^(install_app|deploy|rollback|unpublish|check_update)$/.test(
+          ? /^(install_app|apply_app|publish|deploy|rollback|unpublish|check_update)( · [a-f0-9-]+)?$/.test(
               String(row.action),
             )
           : view !== "Usage" ||
@@ -214,7 +214,7 @@ export function Backend({
       const history = await call<Row[]>("activity");
       setRows(
         history.filter((row) =>
-          /^(install_app|deploy|rollback|unpublish|check_update)$/.test(
+          /^(install_app|apply_app|publish|deploy|rollback|unpublish|check_update)( · [a-f0-9-]+)?$/.test(
             String(row.action),
           ),
         ),

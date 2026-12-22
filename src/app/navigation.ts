@@ -64,15 +64,10 @@ export const pages = [
   ["host", "Server", Server] as const,
 ];
 
-export function liveLink(
-  key: string,
-  mail: boolean,
-  bridge: boolean,
-  worker: boolean,
-) {
+export function liveLink(key: string, bridge: boolean, worker: boolean) {
   if (key === "development") return false;
   if (
-    mail &&
+    bridge &&
     ["database", "auth", "storage", "rest", "files", "secrets"].includes(key)
   )
     return false;

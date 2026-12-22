@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 export async function onboarding(page, base, project) {
   const changes = [];
   const reads = [];
+  const plans = [];
   let dropRead = false;
   const services = {};
   const url = base + "/#/" + project.id + "/applications/new";
@@ -23,15 +24,23 @@ export async function onboarding(page, base, project) {
     else if (action === "web")
       data = { url: "http://test.localhost:7483", secrets: {} };
     else if (action === "status") data = { services };
-    else if (action === "inspect_repo") {
+    else if (action === "plan_app") {
+      plans.push(body);
+      data = {
+        ...body,
+        artifact: "a".repeat(64),
+        id: "reviewed",
+        bindings: {},
+      };
+    } else if (action === "inspect_repo") {
       assert.equal(body.repository, "stalwartlabs/stalwart");
       data = {
         repository: body.repository,
         commit: "abc12345",
-        kind: "stalwart",
+        kind: "web",
         suggestions: [],
         evidence: ["Dockerfile"],
-        image: "docker.io/stalwartlabs/stalwart:v1",
+        image: "",
         port: 8080,
       };
     } else {
@@ -56,6 +65,12 @@ export async function onboarding(page, base, project) {
     await click("Continue");
   };
   try {
+    await page.goto(url);
+    await page.locator(".choiceGrid").waitFor();
+    assert.doesNotMatch(
+      await page.locator(".choiceGrid").innerText(),
+      /Stalwart|Bridge|Mail relay/,
+    );
     await manual("Background worker");
     assert.equal(await page.getByLabel(/port/i).count(), 0);
     await page.getByLabel(/Object storage/).check();
@@ -67,9 +82,10 @@ export async function onboarding(page, base, project) {
     await page.locator(".hostSummary").waitFor();
     assert.deepEqual(
       changes.map((b) => b.service || b.action),
-      ["database", "auth", "storage", "install_app"],
+      ["database", "auth", "storage", "apply_app"],
     );
-    assert.equal(changes[3].port, 0);
+    assert.equal(plans[0].port, 0);
+    assert.equal(changes[3].plan, "reviewed");
     changes.length = 0;
     await manual("Web app or API");
     const port = page.getByLabel(/HTTP port/);
@@ -87,16 +103,22 @@ export async function onboarding(page, base, project) {
       .getByLabel("Public GitHub repository")
       .fill("https://github.com/stalwartlabs/stalwart.git");
     await click("Inspect repository");
-    await page.getByText("Configure Stalwart Mail Server").waitFor();
-    assert.equal(await page.locator(".toggle").count(), 0);
-    assert.equal(await page.getByRole("link", { name: "Database" }).count(), 0);
+    await page.getByText("Configure Web app or API").waitFor();
+    await page
+      .getByLabel("Public image")
+      .fill("docker.io/stalwartlabs/stalwart:v1");
+    await page
+      .getByLabel("Configuration volume path (optional)")
+      .fill("/etc/custom");
+    await page.getByLabel("Private UDP ports (optional)").fill("5353");
     await click("Review deployment");
-    await page.getByText(/\/etc\/stalwart/).waitFor();
+    await page.getByText(/\/etc\/custom/).waitFor();
     await click("Deploy application");
     await page.locator(".hostSummary").waitFor();
     assert.equal(changes.length, 1);
-    assert.equal(changes[0].config.kind, "stalwart");
-    assert.equal(changes[0].port, 8080);
+    assert.equal(plans.at(-1).config.kind, "web");
+    assert.deepEqual(plans.at(-1).config.udp, [5353]);
+    assert.equal(plans.at(-1).port, 8080);
     changes.length = 0;
     await select("Static site");
     await click("Continue");

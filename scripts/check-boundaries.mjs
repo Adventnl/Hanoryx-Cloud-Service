@@ -5,7 +5,7 @@ import ts from "typescript";
 
 const root = fileURLToPath(new URL("../src/", import.meta.url));
 const entries = [join(root, "main.tsx")];
-const extensions = [".ts", ".tsx", ".css"];
+const extensions = [".ts", ".tsx", ".css", ".json"];
 
 function sourceFiles(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((item) => {
@@ -20,6 +20,7 @@ function sourceFiles(directory) {
 
 function dependencies(path) {
   const code = readFileSync(path, "utf8");
+  if (path.endsWith(".json")) return [];
   if (path.endsWith(".css")) {
     return [...code.matchAll(/@import\s+["']([^"']+)["']/g)].map(
       ([, specifier]) => specifier,
