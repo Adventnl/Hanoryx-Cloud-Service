@@ -1,0 +1,19 @@
+{
+  "name": "hanoryx-mail-web",
+  "account_id": "0247048d3068108cdfca3d15e617d040",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-22",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "admin.mail.hanoryx.com", "custom_domain": true },
+    { "pattern": "mail.hanoryx.com", "custom_domain": true }
+  ],
+  "vpc_services": [
+    { "binding": "STALWART", "service_id": "01a29e2f-babf-7d63-8a0f-4570b7989a99" },
+    { "binding": "ROUNDCUBE", "service_id": "01a2a29c-3e54-7af1-a3cd-07ed774c1233" }
+  ],
+  "ratelimits": [
+    { "name": "MAIL_REQUESTS", "namespace_id": "17468", "simple": { "limit": 12, "period": 60 } }
+  ]
+}

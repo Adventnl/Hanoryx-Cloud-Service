@@ -1,0 +1,27 @@
+[Unit]
+Description=Hanoryx webmail (Roundcube)
+
+[Container]
+Image=docker.io/roundcube/roundcubemail@sha256:08d62844402bcfe6f35346ce673e87d269302760d6a2c33cf16686f9e86b9bc6
+ContainerName=hx-roundcube
+Network=pasta:--map-host-loopback=169.254.1.2
+AddHost=mail.musebase.net:169.254.1.2
+PublishPort=127.0.0.1:7468:8000
+Volume=hx-roundcube-db:/var/roundcube/db
+Volume=/etc/hanoryx-mail/roundcube.php:/var/roundcube/config/hanoryx.php:ro
+Secret=roundcube_des_key
+Environment=ROUNDCUBEMAIL_DB_TYPE=sqlite
+Environment=ROUNDCUBEMAIL_DEFAULT_HOST=ssl://mail.musebase.net
+Environment=ROUNDCUBEMAIL_DEFAULT_PORT=40297
+Environment=ROUNDCUBEMAIL_SMTP_SERVER=ssl://mail.musebase.net
+Environment=ROUNDCUBEMAIL_SMTP_PORT=44207
+NoNewPrivileges=true
+DropCapability=all
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=180
+MemoryMax=512M
+
+[Install]
+WantedBy=default.target

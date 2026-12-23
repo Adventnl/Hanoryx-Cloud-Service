@@ -1,0 +1,36 @@
+[Unit]
+Description=Hanoryx unified inbox preview (Cypht)
+
+[Container]
+Image=docker.io/cypht/cypht@sha256:3ba9247d42aa2906ab94eb49cf72bcef5914fe1b89e833d5a95b2644a9677c18
+ContainerName=hx-cypht
+Network=pasta:--map-host-loopback=169.254.1.2
+AddHost=mail.musebase.net:169.254.1.2
+PublishPort=127.0.0.1:7469:80
+Volume=hx-cypht-settings:/var/lib/hm3/users
+Environment="APP_NAME=Hanoryx Mail"
+Environment=AUTH_TYPE=IMAP
+Environment=SESSION_TYPE=PHP
+Environment=USER_CONFIG_TYPE=file
+Environment=DB_DRIVER=sqlite
+Environment=DB_NAME=/tmp/cypht.sqlite
+Environment=DB_SOCKET=/tmp/cypht.sqlite
+Environment="IMAP_AUTH_NAME=Hanoryx Stalwart"
+Environment=IMAP_AUTH_SERVER=mail.musebase.net
+Environment=IMAP_AUTH_PORT=40297
+Environment=IMAP_AUTH_TLS=true
+Environment="DEFAULT_SMTP_NAME=Hanoryx Stalwart"
+Environment=DEFAULT_SMTP_SERVER=mail.musebase.net
+Environment=DEFAULT_SMTP_PORT=44207
+Environment=DEFAULT_SMTP_TLS=true
+Environment=ENABLE_REDIS=false
+Environment=ENABLE_MEMCACHED=false
+NoNewPrivileges=true
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=180
+MemoryMax=512M
+
+[Install]
+WantedBy=default.target
